@@ -31,7 +31,7 @@ export const savePlayer = (player, context) => {
     conditionals: player.conditionals,
     skills: player.skills,
     action: player.action,
-    effects: player.effects,
+    effects: player.combat_effects,
     magics: player.magics
   });
 };

@@ -1,4 +1,4 @@
-import { utils, filters } from '@/pixi/alias';
+import { AlphaFilter, isWebGLSupported } from '@/pixi/alias';
 import { GlowFilter } from 'pixi-filters';
 import * as Debugger from '@/debugger';
 
@@ -9,23 +9,11 @@ import * as Debugger from '@/debugger';
  * @returns {Array<Filters>} Lista de Filtros do Pixi-Filters
  */
 export const UIAlpha = () => {
-  const alpha_bar = new filters.AlphaFilter(0.8);
-  const alpha_main = new filters.AlphaFilter(0.6);
-  const alpha_item = new filters.AlphaFilter(0.15);
+  const alpha_bar = new AlphaFilter({ alpha: 0.8 });
+  const alpha_main = new AlphaFilter({ alpha: 0.6 });
+  const alpha_item = new AlphaFilter({ alpha: 0.15 });
 
   return { alpha_bar, alpha_main, alpha_item };
-};
-
-/**
- * Filtro do Pixi-Filters para habilitar FXAA no objeto anexado.
- *
- * Pixi-Filters filter to enable FXAA no attached objects.
- * @returns {Filter} Filtros do Pixi-Filters
- */
-export const FXAA = () => {
-  const fxaa = new filters.FXAAFilter();
-  fxaa.enabled = true;
-  return fxaa;
 };
 
 /**
@@ -49,7 +37,7 @@ export const InterfaceGlow = (_color = 0x66bd99) =>
  * Only render the canvas if the browser has WEBGL.
  */
 export const OnlyWEBGL = () => {
-  if (!utils.isWebGLSupported()) {
+  if (!isWebGLSupported()) {
     Debugger.ThrowError('WEBGL is required!');
   }
 };

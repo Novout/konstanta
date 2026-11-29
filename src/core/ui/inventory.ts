@@ -1,9 +1,8 @@
 import { Sprite, Rectangle } from '@/pixi/alias';
-import { FXAA, InterfaceGlow, UIAlpha } from '@/utils/webgl';
+import { InterfaceGlow, UIAlpha } from '@/utils/webgl';
 import { KContainer, KGraphics, KScrollBox, KTileset } from './material';
 import { UnknownInventorySprite } from '@/rig/items';
 import type { KContainerType } from './material';
-import type { Graphics } from 'pixi.js';
 import type { ItemSprite } from '@/types';
 
 const SLOT_WIDTH = 80;
@@ -21,7 +20,7 @@ export const CreateInventoryBar = (stage, player, resources) => {
     fake: true,
     button: true,
     rectangle: [0, 0, 64, 64],
-    filters: [FXAA()]
+    filters: []
   });
   i_primary_weapon.addChild(player.inventory.primary_weapon);
 
@@ -29,7 +28,7 @@ export const CreateInventoryBar = (stage, player, resources) => {
     fake: true,
     button: true,
     rectangle: [0, 0, 64, 64],
-    filters: [FXAA()]
+    filters: []
   });
   i_second_weapon.x = 64;
 
@@ -42,7 +41,7 @@ export const CreateInventoryBar = (stage, player, resources) => {
     fake: true,
     button: true,
     rectangle: [0, 0, 64, 64],
-    filters: [FXAA()]
+    filters: []
   });
   i_activate.x = 128;
 
@@ -55,7 +54,7 @@ export const CreateInventoryBar = (stage, player, resources) => {
     fake: true,
     button: true,
     rectangle: [0, 0, 64, 64],
-    filters: [FXAA()]
+    filters: []
   });
   i_artefact.x = 192;
 
@@ -77,26 +76,26 @@ export const RenderInventoryBar = (inventory, player, key) => {
 
   if (key === 'Digit1') {
     player.inventory.actually_weapon = inventory
-      ?.getChildByName('i_primary_weapon')
-      ?.getChildByName('s_primary_weapon');
+      ?.getChildByLabel('i_primary_weapon')
+      ?.getChildByLabel('s_primary_weapon');
   } else if (key === 'Digit2') {
     player.inventory.actually_weapon = inventory
-      ?.getChildByName('i_second_weapon')
-      ?.getChildByName('s_second_weapon');
+      ?.getChildByLabel('i_second_weapon')
+      ?.getChildByLabel('s_second_weapon');
   } else if (key === 'Digit3') {
     player.inventory.actually_weapon = inventory
-      ?.getChildByName('i_activate')
-      ?.getChildByName('s_activate');
+      ?.getChildByLabel('i_activate')
+      ?.getChildByLabel('s_activate');
   } else if (key === 'Digit4') {
     player.inventory.actually_weapon = inventory
-      ?.getChildByName('i_artefact')
-      ?.getChildByName('s_artefact');
+      ?.getChildByLabel('i_artefact')
+      ?.getChildByLabel('s_artefact');
   }
 };
 
 export const removeInventoryItem = (inventory, player, resources) => {
   inventory.position.set(player.x - 75, player.y - 100);
-  const actually_weapon = inventory.getChildByName('i_primary_weapon');
+  const actually_weapon = inventory.getChildByLabel('i_primary_weapon');
 
   if (player.inventory.primary_weapon !== actually_weapon) {
     const new_item = new Sprite(resources[actually_weapon].texture);
@@ -117,7 +116,7 @@ export const CreateInventoryMain = (stage, player, resources) => {
   const { alpha_bar } = UIAlpha();
 
   const main: ReturnType<typeof KScrollBox> & {
-    __container?: Graphics;
+    __container?: KContainerType;
   } = KScrollBox(
     stage,
     {
@@ -133,8 +132,8 @@ export const CreateInventoryMain = (stage, player, resources) => {
     }
   );
 
-  main.interactive = true;
-  main.buttonMode = true;
+  main.eventMode = 'static';
+  main.cursor = 'pointer';
   main.hitArea = new Rectangle(main.x, main.y, main.width, main.height);
 
   main.on('mouseover', () => {
@@ -209,9 +208,8 @@ export const update = (player, item_container: KContainerType, resources) => {
       _y++;
     }
 
-    item_container[
-      `item_sprite_${item_slot.utils.x}/${item_slot.utils.y}`
-    ] = item_sprite;
+    item_container[`item_sprite_${item_slot.utils.x}/${item_slot.utils.y}`] =
+      item_sprite;
   });
 
   player.inventory.utils.x = _x;

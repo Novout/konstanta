@@ -1,4 +1,4 @@
-import Controller from 'pixi-controller';
+import { Controller } from '@/pixi/controller';
 import {
   CreateInventoryBar,
   RenderInventoryBar,

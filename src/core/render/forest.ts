@@ -1,4 +1,4 @@
-import { Sprite, Rectangle, Texture } from '@/pixi/alias';
+import { Sprite, Rectangle, cropTexture } from '@/pixi/alias';
 import type { MapSprite } from '@/types';
 import { generateAddons, generateItems } from '@/generate/forest';
 import { createNodes } from '@/generate/map/node';
@@ -8,8 +8,8 @@ export const FirstLayerRender = (stage, resources, options) => {
   const _nodes: MapSprite[] = [];
   nodes.forEach((node) => {
     const _node = new Sprite(resources[node.background].texture) as MapSprite;
-    _node.interactive = false;
-    _node.buttonMode = false;
+    _node.eventMode = 'passive';
+    _node.cursor = 'auto';
     _node.background = node.background;
     _node.x = node.x;
     _node.y = node.y;
@@ -33,7 +33,7 @@ export const SecondLayerRender = (stage, resources, nodes, options) => {
 
     if (item.background === 'chests') {
       _item = new Sprite(
-        new Texture(_resource.texture, new Rectangle(0, 0, 16, 16))
+        cropTexture(_resource.texture, new Rectangle(0, 0, 16, 16))
       );
       _item.active = item.active;
     } else if (item.background.includes('house')) {
@@ -68,7 +68,7 @@ export const ThirdLayerRender = (stage, resources, nodes, options) => {
       _item.active = item.active;
     } else if (item.background.includes('chests')) {
       _item = new Sprite(
-        new Texture(_resource.texture, new Rectangle(0, 0, 16, 16))
+        cropTexture(_resource.texture, new Rectangle(0, 0, 16, 16))
       );
     } else {
       _item = new Sprite(_resource.texture);

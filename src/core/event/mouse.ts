@@ -1,4 +1,4 @@
-import Controller, { BUTTON } from 'pixi-controller';
+import { Controller, BUTTON } from '@/pixi/controller';
 
 export const PlayerMouseListener = (delta, player, player_base, options) => {
   if (Controller.Mouse.isButtonDown(BUTTON.LEFT)) {

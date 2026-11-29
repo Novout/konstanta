@@ -25,7 +25,7 @@ module.exports = tseslint.config(
     // Código de colisão que declara as variáveis antes e atribui depois.
     // Collision math that declares variables up front and assigns later.
     files: ['src/core/pixi/plugins/**/*.ts', 'src/core/event/sprite.ts'],
-    rules: { 'prefer-const': 'off' }
+    rules: { 'prefer-const': 'off', 'no-useless-assignment': 'off' }
   },
   {
     files: ['**/*.js', '**/*.cjs'],

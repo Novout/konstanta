@@ -1,4 +1,4 @@
-import Controller, { BUTTON } from 'pixi-controller';
+import { Controller, BUTTON } from '@/pixi/controller';
 
 const PlayerIsRun = (player, player_base) => {
   if (player.texture_actually !== 'run') {

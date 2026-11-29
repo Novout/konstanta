@@ -1,4 +1,4 @@
-import { UIAlpha, InterfaceGlow, FXAA } from '@/utils/webgl';
+import { UIAlpha, InterfaceGlow } from '@/utils/webgl';
 import {
   KText,
   KContainer,
@@ -127,7 +127,7 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
       },
       {
         button: true,
-        filters: [FXAA()],
+        filters: [],
         positional: {
           x: item_container_center.width / 2,
           y: item_container_center.height - 80
@@ -141,10 +141,10 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
     }).start();
 
     item_container_pick.on('click', () => {
-      item_container_pick.interactive = false;
-      item_container_pick.buttonMode = false;
-      item_container_discart.interactive = false;
-      item_container_discart.buttonMode = false;
+      item_container_pick.eventMode = 'passive';
+      item_container_pick.cursor = 'auto';
+      item_container_discart.eventMode = 'passive';
+      item_container_discart.cursor = 'auto';
 
       const new_item = setPlayerSprite(_item, resources);
       new_item.base = _item;
@@ -177,7 +177,7 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
       },
       {
         button: true,
-        filters: [FXAA()],
+        filters: [],
         positional: {
           x: item_container_center.width / 2,
           y: item_container_center.height - 40
@@ -185,10 +185,10 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
       }
     );
     item_container_discart.on('click', () => {
-      item_container_pick.interactive = false;
-      item_container_pick.buttonMode = false;
-      item_container_discart.interactive = false;
-      item_container_discart.buttonMode = false;
+      item_container_pick.eventMode = 'passive';
+      item_container_pick.cursor = 'auto';
+      item_container_discart.eventMode = 'passive';
+      item_container_discart.cursor = 'auto';
 
       OpacityContainerLeave(item_container, () =>
         DeleteChestButton(item, item_container)

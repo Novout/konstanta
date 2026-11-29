@@ -50,7 +50,8 @@ export default () => {
     const loaderSmoke = () => {
       loader = new THREE.TextureLoader();
       loader.load('three/smoke.png', (texture) => {
-        _cloud = new THREE.PlaneBufferGeometry(800, 800);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        _cloud = new THREE.PlaneGeometry(800, 800);
         _cloudMaterial = new THREE.MeshLambertMaterial({
           map: texture,
           transparent: true
@@ -116,21 +117,25 @@ export default () => {
       }
     };
 
+    // Desde o r155 o Three.js usa só iluminação física: as intensidades são
+    // multiplicadas por PI para manter o visual da iluminação antiga.
+    // Since r155 Three.js only uses physical lighting: intensities are
+    // multiplied by PI to keep the look of the old lighting.
     const createLight = () => {
-      const light = new THREE.AmbientLight(0xffffff);
+      const light = new THREE.AmbientLight(0xffffff, Math.PI);
       light.position.set(0, 0, 0);
       scene.add(light);
-      const light2 = new THREE.PointLight(0xdc6a46, 50, 2.0);
+      const light2 = new THREE.PointLight(0xdc6a46, 50 * Math.PI, 2.0, 1);
       light2.castShadow = true;
       light2.position.set(0, 0, 0);
       light2.shadow.camera.near = 1;
       light2.shadow.camera.far = 60;
       light2.shadow.bias = -0.005;
       scene.add(light2);
-      const light3 = new THREE.DirectionalLight(0xffeedd);
+      const light3 = new THREE.DirectionalLight(0xffeedd, Math.PI);
       light3.position.set(0, 0, 1);
       scene.add(light3);
-      const light4 = new THREE.PointLight(0xff0000, 10, 100, 1.7);
+      const light4 = new THREE.PointLight(0xff0000, 10 * Math.PI, 100, 1.7);
       light4.position.set(200, 300, 200);
       scene.add(light4);
     };

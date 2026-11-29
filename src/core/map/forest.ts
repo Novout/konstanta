@@ -1,4 +1,4 @@
-import Controller from 'pixi-controller';
+import { Controller } from '@/pixi/controller';
 import {
   FirstLayerRender,
   SecondLayerRender,
@@ -14,7 +14,8 @@ import { LoadPlayerLayerRender, PlayerLayerRender } from '@/render/player';
 import { GameLoop } from '@/render/loop';
 import { CameraFixed, CameraInitialFixed, isInitialMap } from '@/utils/context';
 import { PlayerKeyboardListener } from '@/event/keyboard';
-import { LoaderCache } from '@/pixi/loader';
+import { LoaderCache, LoaderShared } from '@/pixi/loader';
+import type { Resources } from '@/pixi/loader';
 import { createMap } from '@/pixi/application';
 import { FullContextSize } from '@/utils/context';
 import { BlockScenarioRIG, BlockFixedScenarioRIG } from '@/event/sprite';
@@ -28,7 +29,6 @@ import { PlayerMouseWatcher, WindowScrollWatcher } from '@/watcher/mouse';
 import { CreateStoreButton } from '@/ui/store';
 import { CreateAreaButton } from '@/ui/area';
 import { saveAll } from '@/serialize';
-import { LoaderShared } from '@/pixi/alias';
 import * as Debugger from '@/debugger';
 import FOREST from '@/defines/loader/forest.json';
 import SKILLS from '@/defines/loader/skills.json';
@@ -36,8 +36,8 @@ import ITEMS from '@/defines/loader/items.json';
 
 let player, items, ui, addons, nodes, debug, area;
 
-export default (context, options) => {
-  const setup = (loader, resources) => {
+export default async (context, options) => {
+  const setup = (resources: Resources) => {
     nodes = FirstLayerRender(container, resources, options);
     addons = SecondLayerRender(container, resources, nodes, options);
     if (!isInitialMap(context)) {
@@ -59,14 +59,14 @@ export default (context, options) => {
 
     items.forEach((item) => {
       if (item.id.includes('altar')) {
-        item = CreateAltarButton(container, player[0], item, resources);
+        CreateAltarButton(container, player[0], item, resources);
       } else if (item.id.includes('house')) {
-        item = CreateStoreButton(app, container, player[0], item, resources);
+        CreateStoreButton(app, container, player[0], item, resources);
       }
     });
     addons.forEach((addon) => {
       if (addon.id.includes('chests')) {
-        addon = CreateChestButton(container, player[0], addon, resources, app);
+        CreateChestButton(container, player[0], addon, resources, app);
       }
     });
     area = CreateAreaButton(app, container, player[0], context, options);
@@ -86,7 +86,7 @@ export default (context, options) => {
     GameLoop(app, loop);
   };
 
-  const [app, _, renderer, container] = createMap(context);
+  const [app, , renderer, container] = await createMap(context);
 
   FullContextSize(renderer, container);
 
@@ -127,8 +127,8 @@ export default (context, options) => {
   };
 
   if (isInitialMap(context)) {
-    LoaderCache([...FOREST, ...SKILLS, ...ITEMS], setup);
+    await LoaderCache([...FOREST, ...SKILLS, ...ITEMS], setup);
   } else {
-    LoaderShared.load(setup);
+    LoaderShared(setup);
   }
 };

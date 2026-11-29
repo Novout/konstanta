@@ -1,5 +1,5 @@
 import { EffectText } from '@/gsap/timeline';
-import { UIAlpha, FXAA } from '@/utils/webgl';
+import { UIAlpha } from '@/utils/webgl';
 import { KContainer, KGraphics, KText } from './material';
 
 export const CreatePlayerLife = (stage, player, resources) => {
@@ -65,7 +65,6 @@ export const CreatePlayerLife = (stage, player, resources) => {
       }
     }
   );
-  health_text.filters = [FXAA()];
   health_text.x = bar.x + bar.width / 2 - 18;
 
   main.fake_bar = bar;

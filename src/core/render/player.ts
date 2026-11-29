@@ -31,7 +31,7 @@ export const PlayerLayerRender = (stage, resources) => {
   _player.resources = PLAYER.resources;
   _player.conditionals = PLAYER.conditionals;
   _player.action = PLAYER.action;
-  _player.effects = PLAYER.effects;
+  _player.combat_effects = PLAYER.effects;
   _player.skills = PLAYER.skills;
   _player.magics = PLAYER.magics;
   _player.animationSpeed = 0.2;
@@ -97,7 +97,7 @@ export const LoadPlayerLayerRender = (stage, resources, context) => {
   _player.resources = player.resources;
   _player.conditionals = player.conditionals;
   _player.action = player.action;
-  _player.effects = player.effects;
+  _player.combat_effects = player.effects;
   _player.skills = player.skills;
   _player.magics = player.magics;
   _player.animationSpeed = 0.2;

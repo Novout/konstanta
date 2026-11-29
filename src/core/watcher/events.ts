@@ -1,4 +1,4 @@
-import Controller from 'pixi-controller';
+import { Controller } from '@/pixi/controller';
 
 /**
  * Emissor de eventos interno do pixi-controller. A tipagem da biblioteca
@@ -13,7 +13,7 @@ export interface ControllerEvents {
 }
 
 export const KeyboardEvents = () =>
-  ((Controller.Keyboard as unknown) as { events: ControllerEvents }).events;
+  (Controller.Keyboard as unknown as { events: ControllerEvents }).events;
 
 export const MouseEvents = () =>
-  ((Controller.Mouse as unknown) as { events: ControllerEvents }).events;
+  (Controller.Mouse as unknown as { events: ControllerEvents }).events;

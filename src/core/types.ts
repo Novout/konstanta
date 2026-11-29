@@ -7,7 +7,7 @@ import type PLAYER from '@/defines/rig/player.json';
  *
  * Item data, as defined in `defines/items.json`.
  */
-export type ItemData = typeof ITEMS[number] & {
+export type ItemData = (typeof ITEMS)[number] & {
   colorBackground?: number;
   [key: string]: any;
 };
@@ -58,7 +58,8 @@ export interface PlayerStats {
   resources: PlayerJSON['resources'];
   conditionals: PlayerJSON['conditionals'];
   action: PlayerJSON['action'];
-  effects: PlayerJSON['effects'];
+  // `effects` já é usado pelo Container do Pixi 8 / already used by Pixi 8's Container.
+  combat_effects: PlayerJSON['effects'];
   skills: Omit<PlayerJSON['skills'], 'list'> & { list: any[] };
   magics: any[];
 }

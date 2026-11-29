@@ -1,15 +1,20 @@
 import {
   Container,
   TextStyle,
-  Texture,
   Rectangle,
   Graphics,
   Sprite,
   Text,
-  SBox
+  SBox,
+  cropTexture
 } from '@/pixi/alias';
-import { FXAA, UIAlpha } from '@/utils/webgl';
-import type { Container as PixiContainer, Filter, ITextStyle } from 'pixi.js';
+import { getApp } from '@/pixi/context';
+import { UIAlpha } from '@/utils/webgl';
+import type {
+  Container as PixiContainer,
+  Filter,
+  TextStyleOptions
+} from 'pixi.js';
 import type { ItemSprite } from '@/types';
 
 export interface Positional {
@@ -61,7 +66,7 @@ type Stage = PixiContainer;
 export const KText = (
   title: string,
   stage: Stage,
-  style: Partial<ITextStyle> = {
+  style: TextStyleOptions = {
     fontFamily: 'Poppins',
     fontSize: 24,
     fontWeight: 'bold'
@@ -73,14 +78,14 @@ export const KText = (
   }
 ) => {
   const _style = new TextStyle(style);
-  const _text = new Text(title, _style);
+  const _text = new Text({ text: title, style: _style });
 
   _text.filters = options?.filters;
   _text.style.align = 'center';
 
   if (options.button) {
-    _text.interactive = true;
-    _text.buttonMode = true;
+    _text.eventMode = 'static';
+    _text.cursor = 'pointer';
   }
 
   if (options.positional) {
@@ -137,21 +142,33 @@ export const KGraphics = (
     alpha: 1
   },
   positional: Positional = undefined
-) => {
-  const _graphics = new Graphics();
-  if (runner.fill) _graphics.beginFill(runner.fill);
-  if (runner.rectangle)
-    _graphics.drawRect(
+): KContainerType => {
+  // No Pixi 8 só Containers podem ter filhos, e os retângulos do jogo recebem
+  // textos e sprites. O desenho fica num Graphics dentro do Container.
+  // In Pixi 8 only Containers can have children, and the game's rectangles
+  // hold texts and sprites. The drawing lives in a Graphics inside a Container.
+  const _graphics: KContainerType = new Container();
+  const _shape = new Graphics();
+  _graphics.addChild(_shape);
+  if (runner.rectangle) {
+    _shape.rect(
       runner.rectangle[0],
       runner.rectangle[1],
       runner.rectangle[2],
       runner.rectangle[3]
     );
-  if (runner.fill || runner.fake) _graphics.endFill();
+    // Sem cor, o retângulo fica invisível mas ainda conta para o tamanho e o
+    // clique, como no Pixi 6. / Without a color the rectangle is invisible but
+    // still counts for size and clicks, as in Pixi 6.
+    _shape.fill(runner.fill ? runner.fill : { color: 0x000000, alpha: 0 });
+  }
   if (runner.filters) _graphics.filters = runner.filters;
   if (runner.button) {
-    _graphics.interactive = true;
-    _graphics.buttonMode = true;
+    // O retângulo recebe os cliques, que sobem até o Container.
+    // The rectangle receives clicks, which bubble up to the Container.
+    _shape.eventMode = 'static';
+    _graphics.eventMode = 'static';
+    _graphics.cursor = 'pointer';
   }
 
   runner.alpha ? (_graphics.alpha = 0) : (_graphics.alpha = 1);
@@ -242,7 +259,7 @@ export const KTileset = (
 ) => {
   const _resource = resources[path];
   const _image = new Sprite(
-    new Texture(
+    cropTexture(
       _resource.texture,
       new Rectangle(
         item.sprite.positional[0] * item.sprite.size[0],
@@ -279,7 +296,11 @@ export const KScrollBox = (
   size: Size = { width: 500, height: 200 },
   options: ScrollBoxOptions = {}
 ) => {
-  const _box = new SBox({ boxWidth: size.width, boxHeight: size.height });
+  const _box = new SBox({
+    boxWidth: size.width,
+    boxHeight: size.height,
+    events: getApp().renderer.events
+  });
 
   if (positional) {
     if (positional.absolute) {
@@ -321,7 +342,6 @@ export const KInteractiveButton = (
     },
     {
       button: true,
-      filters: [FXAA()],
       positional: { center: true }
     }
   );

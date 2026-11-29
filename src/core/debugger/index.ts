@@ -1,4 +1,4 @@
-import { ticker } from '@/pixi/alias';
+import { Ticker } from '@/pixi/alias';
 import { CreateUIDebugger } from '@/ui/debugger';
 import DEBUGGER from '@/defines/debugger.json';
 
@@ -23,8 +23,8 @@ export const RenderFrameRate = (ui, player, renderer) => {
     player.y - renderer.screen.height / 4
   );
 
-  const _framerate = ticker.shared.FPS.toFixed(1);
-  const _delta = ticker.shared.deltaMS.toFixed(1);
+  const _framerate = Ticker.shared.FPS.toFixed(1);
+  const _delta = Ticker.shared.deltaMS.toFixed(1);
   ui.deltatime.y = ui.framerate.y + 15;
 
   ui.framerate.text = `FPS: ${_framerate}`;

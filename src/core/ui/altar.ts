@@ -1,5 +1,5 @@
 import { Sprite } from '@/pixi/alias';
-import { UIAlpha, InterfaceGlow, FXAA } from '@/utils/webgl';
+import { UIAlpha, InterfaceGlow } from '@/utils/webgl';
 import { KText, KContainer, KGraphics, KInteractiveButton } from './material';
 import { getAltarChoices } from '@/generate/map/altar';
 import { setPlayerSkill } from '@/interceptor/player';
@@ -24,8 +24,8 @@ export const CreateAltarButton = (stage, player, item, resources) => {
 
   button.on('click', () => {
     button.visible = false;
-    button.interactive = false;
-    button.buttonMode = false;
+    button.eventMode = 'passive';
+    button.cursor = 'auto';
 
     const skills = getAltarChoices(player);
     const _skills = [];
@@ -101,8 +101,8 @@ export const CreateAltarButton = (stage, player, item, resources) => {
 
       item_button_text.on('click', () => {
         _skills.forEach((skill) => {
-          skill.interactive = false;
-          skill.buttonMode = false;
+          skill.eventMode = 'passive';
+          skill.cursor = 'auto';
         });
 
         floating.pause();
