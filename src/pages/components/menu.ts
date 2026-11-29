@@ -1,4 +1,4 @@
-import { LoadGame, NewGame, hasSave } from '-/game/newgame/create';
+import { hasSave } from '-/game/newgame/save';
 import './menu.css';
 import pkg from '../../index.json';
 
@@ -35,10 +35,7 @@ export const MenuOptions = (unmounted) => {
   start.style.cursor = 'pointer';
   start.style.fontSize = '1.1rem';
   start.style.width = '15rem';
-  start.addEventListener('click', () => {
-    unmounted();
-    NewGame();
-  });
+  start.addEventListener('click', () => openGame('NewGame'));
 
   const save = document.createElement('button');
   save.textContent = 'Carregar Jogo';
@@ -56,10 +53,19 @@ export const MenuOptions = (unmounted) => {
     save.style.cursor = 'not-allowed';
   }
   save.addEventListener('click', () => {
-    if (!hasSave()) return;
-    unmounted();
-    LoadGame();
+    if (hasSave()) openGame('LoadGame');
   });
+
+  // O jogo (PixiJS) só é baixado quando o jogador sai do menu.
+  // The game (PixiJS) is only downloaded when the player leaves the menu.
+  const openGame = async (action: 'NewGame' | 'LoadGame') => {
+    start.disabled = true;
+    save.disabled = true;
+
+    const game = await import('-/game/newgame/create');
+    unmounted();
+    game[action]();
+  };
 
   container.appendChild(title);
   container.appendChild(start);

@@ -8,7 +8,8 @@ const forest = vi.hoisted(() => vi.fn());
 vi.mock('@/map/forest', () => ({ default: forest }));
 vi.mock('@/utils/webgl', () => ({ OnlyWEBGL: vi.fn() }));
 
-const { LoadGame, NewGame, NewMap, hasSave } = await import('./create');
+const { LoadGame, NewGame, NewMap } = await import('./create');
+const { hasSave } = await import('./save');
 
 const saveGame = (context = {}) => {
   setStorage(CONTEXT_CONFIG.id, { ...CONTEXT_CONFIG, ...context });

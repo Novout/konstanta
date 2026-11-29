@@ -14,7 +14,21 @@ export default defineConfig({
     }
   },
   build: {
-    outDir: 'build'
+    outDir: 'build',
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'three',
+              test: /[\\/]node_modules[\\/]three[\\/]/,
+              maxSize: 1024 * 1024
+            },
+            { name: 'gsap', test: /[\\/]node_modules[\\/]gsap[\\/]/ }
+          ]
+        }
+      }
+    }
   },
   test: {
     environment: 'jsdom',

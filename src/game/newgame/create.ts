@@ -4,7 +4,6 @@ import Forest from '@/map/forest';
 import FOREST_CONFIG from '@/defines/map/forest.json';
 import CONTEXT_CONFIG from '@/defines/initialize/context.json';
 import { getContext } from '-/core/serialize/storage/context';
-import { loadPlayer } from '-/core/serialize/rig/player';
 import { clearMaps } from '-/core/serialize/map';
 
 export const NewGame = () => {
@@ -24,13 +23,7 @@ export const NewMap = (context) => {
   }
 };
 
-/**
- * Há um jogo salvo (contexto e jogador) para continuar?
- *
- * Is there a saved game (context and player) to continue?
- */
-export const hasSave = () =>
-  Boolean(getContext(CONTEXT_CONFIG) && loadPlayer(CONTEXT_CONFIG));
+export { hasSave } from './save';
 
 /**
  * Continua o jogo salvo, no mapa e na posição em que o jogador estava.
