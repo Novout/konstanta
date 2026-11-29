@@ -2,6 +2,12 @@ import { Sprite, Rectangle } from '@/pixi/alias';
 import { FXAA, InterfaceGlow, UIAlpha } from '@/utils/webgl';
 import { KContainer, KGraphics, KScrollBox, KTileset } from './material';
 import { UnknownInventorySprite } from '@/rig/items';
+import type { KContainerType } from './material';
+import type { Graphics } from 'pixi.js';
+import type { ItemSprite } from '@/types';
+
+const SLOT_WIDTH = 80;
+const SLOT_HEIGHT = 80;
 
 export const CreateInventoryBar = (stage, player, resources) => {
   const inventory = KContainer(stage, { x: player.x, y: player.y - 100 });
@@ -27,7 +33,7 @@ export const CreateInventoryBar = (stage, player, resources) => {
   });
   i_second_weapon.x = 64;
 
-  let s_second_weapon = UnknownInventorySprite(resources);
+  const s_second_weapon = UnknownInventorySprite(resources);
   s_second_weapon.width = 64;
   s_second_weapon.height = 64;
   i_second_weapon.addChild(s_second_weapon);
@@ -40,7 +46,7 @@ export const CreateInventoryBar = (stage, player, resources) => {
   });
   i_activate.x = 128;
 
-  let s_activate = UnknownInventorySprite(resources);
+  const s_activate = UnknownInventorySprite(resources);
   s_activate.width = 64;
   s_activate.height = 64;
   i_activate.addChild(s_activate);
@@ -53,7 +59,7 @@ export const CreateInventoryBar = (stage, player, resources) => {
   });
   i_artefact.x = 192;
 
-  let s_artefact = UnknownInventorySprite(resources);
+  const s_artefact = UnknownInventorySprite(resources);
   s_artefact.width = 64;
   s_artefact.height = 64;
   i_artefact.addChild(s_artefact);
@@ -88,7 +94,7 @@ export const RenderInventoryBar = (inventory, player, key) => {
   }
 };
 
-export const removeInventoryItem = (inventory, player) => {
+export const removeInventoryItem = (inventory, player, resources) => {
   inventory.position.set(player.x - 75, player.y - 100);
   const actually_weapon = inventory.getChildByName('i_primary_weapon');
 
@@ -97,7 +103,7 @@ export const removeInventoryItem = (inventory, player) => {
     new_item.width = 20;
     new_item.height = 20;
 
-    actually_weapon.removeChil(actually_weapon);
+    actually_weapon.removeChildren();
     actually_weapon.addChild(new_item);
   }
 };
@@ -105,12 +111,14 @@ export const removeInventoryItem = (inventory, player) => {
 const addInventoryItem = (inventory, player, stage) => {};
 
 export const CreateInventoryMain = (stage, player, resources) => {
-  const _x_set = 80;
-  const _y_set = 80;
+  const _x_set = SLOT_WIDTH;
+  const _y_set = SLOT_HEIGHT;
 
   const { alpha_bar } = UIAlpha();
 
-  const main = KScrollBox(
+  const main: ReturnType<typeof KScrollBox> & {
+    __container?: Graphics;
+  } = KScrollBox(
     stage,
     {
       x: 0,
@@ -145,14 +153,13 @@ export const CreateInventoryMain = (stage, player, resources) => {
     },
     {
       x: 0,
-      y: 0,
-      filters: [alpha_bar]
+      y: 0
     }
   );
 
   main.__container = item_container;
 
-  update(player, item_container);
+  update(player, item_container, resources);
 
   return main;
 };
@@ -164,7 +171,9 @@ export const RenderInventoryMain = (ui, player) => {
   ui.inventory_main.position.set(player.x - player.width / 2, player.y);
 };
 
-export const update = (player, item_container) => {
+export const update = (player, item_container: KContainerType, resources) => {
+  const _x_set = SLOT_WIDTH;
+  const _y_set = SLOT_HEIGHT;
   let _x = 0;
   let _y = 0;
 
@@ -185,7 +194,10 @@ export const update = (player, item_container) => {
       item.sprite.path_inventory_main
     );
 
-    item_sprite.utils = {
+    const item_slot: ItemSprite & {
+      utils?: { x: number; y: number };
+    } = item_sprite;
+    item_slot.utils = {
       x: _x,
       y: _y
     };
@@ -197,7 +209,9 @@ export const update = (player, item_container) => {
       _y++;
     }
 
-    item_container[`item_sprite_${x}/${y}`] = item_sprite;
+    item_container[
+      `item_sprite_${item_slot.utils.x}/${item_slot.utils.y}`
+    ] = item_sprite;
   });
 
   player.inventory.utils.x = _x;
@@ -205,8 +219,8 @@ export const update = (player, item_container) => {
 };
 
 export const addPlayerItem = (player, item, container, resources) => {
-  const _x_set = 80;
-  const _y_set = 80;
+  const _x_set = SLOT_WIDTH;
+  const _y_set = SLOT_HEIGHT;
 
   player.inventory.general.push(item);
 

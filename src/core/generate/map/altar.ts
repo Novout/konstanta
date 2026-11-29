@@ -3,6 +3,12 @@ import rage from '@/defines/skills/rage.json';
 import arcane from '@/defines/skills/arcane.json';
 import { getChancePercentage } from '@/utils/random';
 
+type Skill = (
+  | typeof resilience[number]
+  | typeof rage[number]
+  | typeof arcane[number]
+) & { background?: number; x?: number };
+
 export const getAltarChoices = (player) => {
   const _resilience = resilience.filter(
     (item) => item.id_cont === player.skills.resilience
@@ -12,17 +18,16 @@ export const getAltarChoices = (player) => {
     (item) => item.id_cont === player.skills.arcane
   );
 
-  const skillsAvailable = [..._resilience, ..._rage, ..._arcane];
-  const skills = [];
+  const skillsAvailable: Skill[] = [..._resilience, ..._rage, ..._arcane];
+  const skills: Skill[] = [];
 
   let _resilience_choice = false;
   let _rage_choice = false;
   let _arcane_choice = false;
 
-  if(!_resilience || !_rage || !_arcane || !skillsAvailable) return [];
+  if (!_resilience || !_rage || !_arcane || !skillsAvailable) return [];
 
   while (!_resilience_choice || !_rage_choice || !_arcane_choice) {
-
     const random = Math.floor(Math.random() * skillsAvailable.length);
     const skill = skillsAvailable[random];
 
@@ -43,7 +48,7 @@ export const getAltarChoices = (player) => {
     }
   }
 
-  if(skills.length !== 3) return;
+  if (skills.length !== 3) return;
 
   skills[0].x = -266;
   skills[1].x = 0;
@@ -59,7 +64,7 @@ export const createAltars = (nodes, FOREST, options) => {
     if (node.background === FOREST[1][0]) {
       if (getChancePercentage(options.altar_chance)) {
         node.parent_quantity++;
-        const item = {};
+        const item: Record<string, any> = {};
         item.background = 'altar';
         item.active = true;
         item.id = 'altar';

@@ -2,6 +2,7 @@ import { Application, Container, utils } from '@/pixi/alias';
 import { isInitialMap } from '@/utils/context';
 import { clearListener } from '-/game/newgame/remove';
 import * as Debugger from '@/debugger';
+import type { ContextContainer } from '@/types';
 
 export const createMap = (context) => {
   utils.skipHello();
@@ -18,7 +19,7 @@ export const createMap = (context) => {
     Debugger.ThrowError('Application not created!');
   }
 
-  const container = new Container();
+  const container: ContextContainer = new Container();
   container.width = window.innerWidth;
   container.height = window.innerHeight;
   container.id_context = context.id;
@@ -33,5 +34,5 @@ export const createMap = (context) => {
     clearListener();
   }
 
-  return [app, stage, renderer, container];
+  return [app, stage, renderer, container] as const;
 };

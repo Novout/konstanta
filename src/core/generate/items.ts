@@ -1,9 +1,10 @@
 import ITEMS from '@/defines/items.json';
 import { Sprite, Texture, Rectangle } from '@/pixi/alias';
+import type { ItemSprite } from '@/types';
 
 export const setInitialPlayerItem = (resources) => {
   const [item] = ITEMS.filter((item) => item.effects_tags.includes('initial'));
-  let _resource = resources[item.sprite.path_inventory];
+  const _resource = resources[item.sprite.path_inventory];
   const _item = new Sprite(
     new Texture(
       _resource.texture,
@@ -14,7 +15,7 @@ export const setInitialPlayerItem = (resources) => {
         item.sprite.size[1]
       )
     )
-  );
+  ) as ItemSprite;
   _item.base = item;
   _item.width = 64;
   _item.height = 64;
@@ -24,7 +25,7 @@ export const setInitialPlayerItem = (resources) => {
 
 export const generatePlayerItem = (item, resources) => {
   if (!item) return undefined;
-  let _resource = resources[item.sprite.path_inventory];
+  const _resource = resources[item.sprite.path_inventory];
   const _item = new Sprite(
     new Texture(
       _resource.texture,
@@ -35,7 +36,7 @@ export const generatePlayerItem = (item, resources) => {
         item.sprite.size[1]
       )
     )
-  );
+  ) as ItemSprite;
   _item.base = item;
   _item.width = 64;
   _item.height = 64;
@@ -44,7 +45,7 @@ export const generatePlayerItem = (item, resources) => {
 };
 
 export const setPlayerSprite = (item, resources) => {
-  let _resource = resources[item.sprite.path_inventory];
+  const _resource = resources[item.sprite.path_inventory];
   const _item = new Sprite(
     new Texture(
       _resource.texture,
@@ -55,7 +56,7 @@ export const setPlayerSprite = (item, resources) => {
         item.sprite.size[1]
       )
     )
-  );
+  ) as ItemSprite;
   _item.base = item;
   _item.width = 64;
   _item.height = 64;

@@ -1,8 +1,8 @@
-import Controller from 'pixi-controller';
+import { MouseEvents } from './events';
 import { isInitialMap } from '@/utils/context';
 
 export const PlayerMouseWatcher = (app, player, context) => {
-  Controller.Mouse.events.on(
+  MouseEvents().on(
     'pressed',
     null,
     (

@@ -6,11 +6,11 @@ export const createAddons = (nodes, FOREST, options) => {
 
   nodes.forEach((node) => {
     const random = getPercentage();
-  
+
     if (node.background === FOREST[1][0]) {
       if (getChancePercentage(options.spawn.simple_chest)) {
         node.parent_quantity++;
-        const item = {};
+        const item: Record<string, any> = {};
         const _position = Math.floor(Math.random() * 1 + 1);
         item.background = 'chests';
         item.id = 'defaultchests';
@@ -31,7 +31,7 @@ export const createAddons = (nodes, FOREST, options) => {
       // forest_base
       for (let i = 0; i < random; i += options.node_addons) {
         if (random >= i) {
-          const item = {};
+          const item: Record<string, any> = {};
           item.background = textureBackground([
             ['forestgrass1', 50],
             ['forestgrass2', 100]
@@ -52,7 +52,7 @@ export const createAddons = (nodes, FOREST, options) => {
       for (let i = 0; i < random; i += 40) {
         if (random >= i) {
           node.parent_quantity++;
-          const item = {};
+          const item: Record<string, any> = {};
           item.background = textureBackground([
             ['forestrock1', 30],
             ['foreststone1', 60],
@@ -84,4 +84,4 @@ export const createAddons = (nodes, FOREST, options) => {
   });
 
   return items;
-}
+};

@@ -1,103 +1,148 @@
 import * as PIXI from 'pixi.js';
-class Bump {
-  constructor(renderingEngine = PIXI) {
-    if (renderingEngine === undefined) throw new Error("Please assign a rendering engine in the constructor before using bump.js"); 
 
-    this.renderer = "pixi";
-  
+/**
+ * Vetor auxiliar usado nos cálculos de colisão.
+ *
+ * Helper vector used by the collision math.
+ */
+interface Vector {
+  x?: number;
+  y?: number;
+  vx?: number;
+  vy?: number;
+  dx?: number;
+  dy?: number;
+  lx?: number;
+  ly?: number;
+  vxHalf?: number;
+  vyHalf?: number;
+  magnitude?: number;
+}
+
+class Bump {
+  renderer: string;
+
+  constructor(renderingEngine = PIXI) {
+    if (renderingEngine === undefined)
+      throw new Error(
+        'Please assign a rendering engine in the constructor before using bump.js'
+      );
+
+    this.renderer = 'pixi';
   }
 
   //`addCollisionProperties` adds extra properties to sprites to help
   //simplify the collision code. It won't add these properties if they
   //already exist on the sprite. After these properties have been
-  //added, this methods adds a Boolean property to the sprite called `_bumpPropertiesAdded` 
+  //added, this methods adds a Boolean property to the sprite called `_bumpPropertiesAdded`
   //and sets it to `true` to flag that the sprite has these
   //new properties
   addCollisionProperties(sprite) {
-
     //Add properties to Pixi sprites
-    if (this.renderer === "pixi") {
-
+    if (this.renderer === 'pixi') {
       //gx
       if (sprite.gx === undefined) {
-        Object.defineProperty(sprite, "gx", {
-          get(){return sprite.getGlobalPosition().x},
-          enumerable: true, configurable: true
+        Object.defineProperty(sprite, 'gx', {
+          get() {
+            return sprite.getGlobalPosition().x;
+          },
+          enumerable: true,
+          configurable: true
         });
       }
 
       //gy
       if (sprite.gy === undefined) {
-        Object.defineProperty(sprite, "gy", {
-          get(){return sprite.getGlobalPosition().y},
-          enumerable: true, configurable: true
+        Object.defineProperty(sprite, 'gy', {
+          get() {
+            return sprite.getGlobalPosition().y;
+          },
+          enumerable: true,
+          configurable: true
         });
       }
-      
+
       //centerX
       if (sprite.centerX === undefined) {
-        Object.defineProperty(sprite, "centerX", {
-          get(){return sprite.x + sprite.width / 2},
-          enumerable: true, configurable: true
+        Object.defineProperty(sprite, 'centerX', {
+          get() {
+            return sprite.x + sprite.width / 2;
+          },
+          enumerable: true,
+          configurable: true
         });
       }
 
       //centerY
       if (sprite.centerY === undefined) {
-        Object.defineProperty(sprite, "centerY", {
-          get(){return sprite.y + sprite.height / 2},
-          enumerable: true, configurable: true
+        Object.defineProperty(sprite, 'centerY', {
+          get() {
+            return sprite.y + sprite.height / 2;
+          },
+          enumerable: true,
+          configurable: true
         });
       }
-      
+
       //halfWidth
       if (sprite.halfWidth === undefined) {
-        Object.defineProperty(sprite, "halfWidth", {
-          get(){return sprite.width / 2},
-          enumerable: true, configurable: true
+        Object.defineProperty(sprite, 'halfWidth', {
+          get() {
+            return sprite.width / 2;
+          },
+          enumerable: true,
+          configurable: true
         });
       }
-      
+
       //halfHeight
       if (sprite.halfHeight === undefined) {
-        Object.defineProperty(sprite, "halfHeight", {
-          get(){return sprite.height / 2},
-          enumerable: true, configurable: true
+        Object.defineProperty(sprite, 'halfHeight', {
+          get() {
+            return sprite.height / 2;
+          },
+          enumerable: true,
+          configurable: true
         });
       }
-      
+
       //xAnchorOffset
       if (sprite.xAnchorOffset === undefined) {
-        Object.defineProperty(sprite, "xAnchorOffset", {
-          get(){
+        Object.defineProperty(sprite, 'xAnchorOffset', {
+          get() {
             if (sprite.anchor !== undefined) {
               return sprite.width * sprite.anchor.x;
             } else {
               return 0;
             }
           },
-          enumerable: true, configurable: true
+          enumerable: true,
+          configurable: true
         });
       }
-      
+
       //yAnchorOffset
       if (sprite.yAnchorOffset === undefined) {
-        Object.defineProperty(sprite, "yAnchorOffset", {
-          get(){
+        Object.defineProperty(sprite, 'yAnchorOffset', {
+          get() {
             if (sprite.anchor !== undefined) {
               return sprite.height * sprite.anchor.y;
             } else {
               return 0;
             }
           },
-          enumerable: true, configurable: true
+          enumerable: true,
+          configurable: true
         });
       }
 
       if (sprite.circular && sprite.radius === undefined) {
-        Object.defineProperty(sprite, "radius", {
-          get(){return sprite.width / 2},
-          enumerable: true, configurable: true
+        Object.defineProperty(sprite, 'radius', {
+          get() {
+            return sprite.width / 2;
+          },
+          enumerable: true,
+          configurable: true
         });
       }
 
@@ -169,23 +214,21 @@ class Bump {
   */
 
   hitTestPoint(point, sprite) {
-
     //Add collision properties
-    if (!sprite._bumpPropertiesAdded) this.addCollisionProperties(sprite); 
+    if (!sprite._bumpPropertiesAdded) this.addCollisionProperties(sprite);
 
     let shape, left, right, top, bottom, vx, vy, magnitude, hit;
 
     //Find out if the sprite is rectangular or circular depending
     //on whether it has a `radius` property
     if (sprite.radius) {
-      shape = "circle";
+      shape = 'circle';
     } else {
-      shape = "rectangle";
+      shape = 'rectangle';
     }
 
     //Rectangle
-    if (shape === "rectangle") {
-
+    if (shape === 'rectangle') {
       //Get the position of the sprite's edges
       left = sprite.x - sprite.xAnchorOffset;
       right = sprite.x + sprite.width - sprite.xAnchorOffset;
@@ -193,17 +236,17 @@ class Bump {
       bottom = sprite.y + sprite.height - sprite.yAnchorOffset;
 
       //Find out if the point is intersecting the rectangle
-      hit = point.x > left && point.x < right && point.y > top && point.y < bottom;
+      hit =
+        point.x > left && point.x < right && point.y > top && point.y < bottom;
     }
 
     //Circle
-    if (shape === "circle") {
-
+    if (shape === 'circle') {
       //Find the distance between the point and the
       //center of the circle
-      let vx = point.x - sprite.x - (sprite.width / 2) + sprite.xAnchorOffset,
-          vy = point.y - sprite.y - (sprite.height / 2) + sprite.yAnchorOffset,
-          magnitude = Math.sqrt(vx * vx + vy * vy);
+      const vx = point.x - sprite.x - sprite.width / 2 + sprite.xAnchorOffset,
+        vy = point.y - sprite.y - sprite.height / 2 + sprite.yAnchorOffset,
+        magnitude = Math.sqrt(vx * vx + vy * vy);
 
       //The point is intersecting the circle if the magnitude
       //(distance) is less than the circle's radius
@@ -224,22 +267,37 @@ class Bump {
   */
 
   hitTestCircle(c1, c2, global = false) {
-
     //Add collision properties
-    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1); 
-    if (!c2._bumpPropertiesAdded) this.addCollisionProperties(c2); 
+    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1);
+    if (!c2._bumpPropertiesAdded) this.addCollisionProperties(c2);
 
     let vx, vy, magnitude, combinedRadii, hit;
 
     //Calculate the vector between the circles’ center points
     if (global) {
       //Use global coordinates
-      vx = (c2.gx + (c2.width / 2) - c2.xAnchorOffset) - (c1.gx + (c1.width / 2) - c1.xAnchorOffset);
-      vy = (c2.gy + (c2.width / 2) - c2.yAnchorOffset) - (c1.gy + (c1.width / 2) - c1.yAnchorOffset);
+      vx =
+        c2.gx +
+        c2.width / 2 -
+        c2.xAnchorOffset -
+        (c1.gx + c1.width / 2 - c1.xAnchorOffset);
+      vy =
+        c2.gy +
+        c2.width / 2 -
+        c2.yAnchorOffset -
+        (c1.gy + c1.width / 2 - c1.yAnchorOffset);
     } else {
       //Use local coordinates
-      vx = (c2.x + (c2.width / 2) - c2.xAnchorOffset) - (c1.x + (c1.width / 2) - c1.xAnchorOffset);
-      vy = (c2.y + (c2.width / 2) - c2.yAnchorOffset) - (c1.y + (c1.width / 2) - c1.yAnchorOffset);
+      vx =
+        c2.x +
+        c2.width / 2 -
+        c2.xAnchorOffset -
+        (c1.x + c1.width / 2 - c1.xAnchorOffset);
+      vy =
+        c2.y +
+        c2.width / 2 -
+        c2.yAnchorOffset -
+        (c1.y + c1.width / 2 - c1.yAnchorOffset);
     }
 
     //Find the distance between the circles by calculating
@@ -255,7 +313,7 @@ class Bump {
 
     //`hit` will be either `true` or `false`
     return hit;
-  } 
+  }
 
   /*
   circleCollision
@@ -271,25 +329,46 @@ class Bump {
   */
 
   circleCollision(c1, c2, bounce = false, global = false) {
-
     //Add collision properties
-    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1); 
-    if (!c2._bumpPropertiesAdded) this.addCollisionProperties(c2); 
+    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1);
+    if (!c2._bumpPropertiesAdded) this.addCollisionProperties(c2);
 
-    let magnitude, combinedRadii, overlap,
-      vx, vy, dx, dy, s = {},
+    let magnitude,
+      combinedRadii,
+      overlap,
+      vx,
+      vy,
+      dx,
+      dy,
+      s: Vector = {},
       hit = false;
 
     //Calculate the vector between the circles’ center points
 
     if (global) {
       //Use global coordinates
-      vx = (c2.gx + (c2.width / 2) - c2.xAnchorOffset) - (c1.gx + (c1.width / 2) - c1.xAnchorOffset);
-      vy = (c2.gy + (c2.width / 2) - c2.yAnchorOffset) - (c1.gy + (c1.width / 2) - c1.yAnchorOffset);
+      vx =
+        c2.gx +
+        c2.width / 2 -
+        c2.xAnchorOffset -
+        (c1.gx + c1.width / 2 - c1.xAnchorOffset);
+      vy =
+        c2.gy +
+        c2.width / 2 -
+        c2.yAnchorOffset -
+        (c1.gy + c1.width / 2 - c1.yAnchorOffset);
     } else {
       //Use local coordinates
-      vx = (c2.x + (c2.width / 2) - c2.xAnchorOffset) - (c1.x + (c1.width / 2) - c1.xAnchorOffset);
-      vy = (c2.y + (c2.width / 2) - c2.yAnchorOffset) - (c1.y + (c1.width / 2) - c1.yAnchorOffset);
+      vx =
+        c2.x +
+        c2.width / 2 -
+        c2.xAnchorOffset -
+        (c1.x + c1.width / 2 - c1.xAnchorOffset);
+      vy =
+        c2.y +
+        c2.width / 2 -
+        c2.yAnchorOffset -
+        (c1.y + c1.width / 2 - c1.yAnchorOffset);
     }
 
     //Find the distance between the circles by calculating
@@ -301,7 +380,6 @@ class Bump {
 
     //Figure out if there's a collision
     if (magnitude < combinedRadii) {
-
       //Yes, a collision is happening
       hit = true;
 
@@ -314,7 +392,7 @@ class Bump {
       //need to modify this slightly depending on the exact behaviour
       //you want. Too little and the balls will feel sticky, too much
       //and they could start to jitter if they're jammed together
-      let quantumPadding = 0.3;
+      const quantumPadding = 0.3;
       overlap += quantumPadding;
 
       //Normalize the vector
@@ -354,18 +432,20 @@ class Bump {
   */
 
   movingCircleCollision(c1, c2, global = false) {
-
     //Add collision properties
-    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1); 
-    if (!c2._bumpPropertiesAdded) this.addCollisionProperties(c2); 
+    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1);
+    if (!c2._bumpPropertiesAdded) this.addCollisionProperties(c2);
 
-    let combinedRadii, overlap, xSide, ySide,
+    let combinedRadii,
+      overlap,
+      xSide,
+      ySide,
       //`s` refers to the distance vector between the circles
-      s = {},
-      p1A = {},
-      p1B = {},
-      p2A = {},
-      p2B = {},
+      s: Vector = {},
+      p1A: Vector = {},
+      p1B: Vector = {},
+      p2A: Vector = {},
+      p2B: Vector = {},
       hit = false;
 
     //Apply mass, if the circles have mass properties
@@ -374,15 +454,29 @@ class Bump {
 
     //Calculate the vector between the circles’ center points
     if (global) {
-
       //Use global coordinates
-      s.vx = (c2.gx + c2.radius - c2.xAnchorOffset) - (c1.gx + c1.radius - c1.xAnchorOffset);
-      s.vy = (c2.gy + c2.radius - c2.yAnchorOffset) - (c1.gy + c1.radius - c1.yAnchorOffset);
+      s.vx =
+        c2.gx +
+        c2.radius -
+        c2.xAnchorOffset -
+        (c1.gx + c1.radius - c1.xAnchorOffset);
+      s.vy =
+        c2.gy +
+        c2.radius -
+        c2.yAnchorOffset -
+        (c1.gy + c1.radius - c1.yAnchorOffset);
     } else {
-
       //Use local coordinates
-      s.vx = (c2.x + c2.radius - c2.xAnchorOffset) - (c1.x + c1.radius - c1.xAnchorOffset);
-      s.vy = (c2.y + c2.radius - c2.yAnchorOffset) - (c1.y + c1.radius - c1.yAnchorOffset);
+      s.vx =
+        c2.x +
+        c2.radius -
+        c2.xAnchorOffset -
+        (c1.x + c1.radius - c1.xAnchorOffset);
+      s.vy =
+        c2.y +
+        c2.radius -
+        c2.yAnchorOffset -
+        (c1.y + c1.radius - c1.yAnchorOffset);
     }
 
     //Find the distance between the circles by calculating
@@ -394,7 +488,6 @@ class Bump {
 
     //Figure out if there's a collision
     if (s.magnitude < combinedRadii) {
-
       //Yes, a collision is happening
       hit = true;
 
@@ -411,22 +504,22 @@ class Bump {
 
       //Find the collision vector.
       //Divide it in half to share between the circles, and make it absolute
-      s.vxHalf = Math.abs(s.dx * overlap / 2);
-      s.vyHalf = Math.abs(s.dy * overlap / 2);
+      s.vxHalf = Math.abs((s.dx * overlap) / 2);
+      s.vyHalf = Math.abs((s.dy * overlap) / 2);
 
       //Find the side that the collision is occurring on
-      (c1.x > c2.x) ? xSide = 1 : xSide = -1;
-      (c1.y > c2.y) ? ySide = 1 : ySide = -1;
+      c1.x > c2.x ? (xSide = 1) : (xSide = -1);
+      c1.y > c2.y ? (ySide = 1) : (ySide = -1);
 
       //Move c1 out of the collision by multiplying
       //the overlap with the normalized vector and adding it to
       //the circles' positions
-      c1.x = c1.x + (s.vxHalf * xSide);
-      c1.y = c1.y + (s.vyHalf * ySide);
+      c1.x = c1.x + s.vxHalf * xSide;
+      c1.y = c1.y + s.vyHalf * ySide;
 
       //Move c2 out of the collision
-      c2.x = c2.x + (s.vxHalf * -xSide);
-      c2.y = c2.y + (s.vyHalf * -ySide);
+      c2.x = c2.x + s.vxHalf * -xSide;
+      c2.y = c2.y + s.vyHalf * -ySide;
 
       //1. Calculate the collision surface's properties
 
@@ -437,14 +530,14 @@ class Bump {
       //2. Bounce c1 off the surface (s)
 
       //Find the dot product between c1 and the surface
-      let dp1 = c1.vx * s.dx + c1.vy * s.dy;
+      const dp1 = c1.vx * s.dx + c1.vy * s.dy;
 
       //Project c1's velocity onto the collision surface
       p1A.x = dp1 * s.dx;
       p1A.y = dp1 * s.dy;
 
       //Find the dot product of c1 and the surface's left normal (s.lx and s.ly)
-      let dp2 = c1.vx * (s.lx / s.magnitude) + c1.vy * (s.ly / s.magnitude);
+      const dp2 = c1.vx * (s.lx / s.magnitude) + c1.vy * (s.ly / s.magnitude);
 
       //Project the c1's velocity onto the surface's left normal
       p1B.x = dp2 * (s.lx / s.magnitude);
@@ -453,14 +546,14 @@ class Bump {
       //3. Bounce c2 off the surface (s)
 
       //Find the dot product between c2 and the surface
-      let dp3 = c2.vx * s.dx + c2.vy * s.dy;
+      const dp3 = c2.vx * s.dx + c2.vy * s.dy;
 
       //Project c2's velocity onto the collision surface
       p2A.x = dp3 * s.dx;
       p2A.y = dp3 * s.dy;
 
       //Find the dot product of c2 and the surface's left normal (s.lx and s.ly)
-      let dp4 = c2.vx * (s.lx / s.magnitude) + c2.vy * (s.ly / s.magnitude);
+      const dp4 = c2.vx * (s.lx / s.magnitude) + c2.vy * (s.ly / s.magnitude);
 
       //Project c2's velocity onto the surface's left normal
       p2B.x = dp4 * (s.lx / s.magnitude);
@@ -498,13 +591,11 @@ class Bump {
 
   multipleCircleCollision(arrayOfCircles, global = false) {
     for (let i = 0; i < arrayOfCircles.length; i++) {
-
       //The first circle to use in the collision check
-      var c1 = arrayOfCircles[i];
+      const c1 = arrayOfCircles[i];
       for (let j = i + 1; j < arrayOfCircles.length; j++) {
-
         //The second circle to use in the collision check
-        let c2 = arrayOfCircles[j];
+        const c2 = arrayOfCircles[j];
 
         //Check for a collision and bounce the circles apart if
         //they collide. Use an optional `mass` property on the sprite
@@ -526,26 +617,44 @@ class Bump {
   should bounce off the second sprite.
   */
 
-  rectangleCollision(
-    r1, r2, bounce = false, global = true
-  ) {
-
+  rectangleCollision(r1, r2, bounce = false, global = true) {
     //Add collision properties
     if (!r1._bumpPropertiesAdded) this.addCollisionProperties(r1);
     if (!r2._bumpPropertiesAdded) this.addCollisionProperties(r2);
 
-    let collision, combinedHalfWidths, combinedHalfHeights,
-      overlapX, overlapY, vx, vy;
+    let collision,
+      combinedHalfWidths,
+      combinedHalfHeights,
+      overlapX,
+      overlapY,
+      vx,
+      vy;
 
     //Calculate the distance vector
     if (global) {
-      vx = (r1.gx + Math.abs(r1.halfWidth) - r1.xAnchorOffset) - (r2.gx + Math.abs(r2.halfWidth) - r2.xAnchorOffset);
-      vy = (r1.gy + Math.abs(r1.halfHeight) - r1.yAnchorOffset) - (r2.gy + Math.abs(r2.halfHeight) - r2.yAnchorOffset);
+      vx =
+        r1.gx +
+        Math.abs(r1.halfWidth) -
+        r1.xAnchorOffset -
+        (r2.gx + Math.abs(r2.halfWidth) - r2.xAnchorOffset);
+      vy =
+        r1.gy +
+        Math.abs(r1.halfHeight) -
+        r1.yAnchorOffset -
+        (r2.gy + Math.abs(r2.halfHeight) - r2.yAnchorOffset);
     } else {
       //vx = r1.centerX - r2.centerX;
       //vy = r1.centerY - r2.centerY;
-      vx = (r1.x + Math.abs(r1.halfWidth) - r1.xAnchorOffset) - (r2.x + Math.abs(r2.halfWidth) - r2.xAnchorOffset);
-      vy = (r1.y + Math.abs(r1.halfHeight) - r1.yAnchorOffset) - (r2.y + Math.abs(r2.halfHeight) - r2.yAnchorOffset);
+      vx =
+        r1.x +
+        Math.abs(r1.halfWidth) -
+        r1.xAnchorOffset -
+        (r2.x + Math.abs(r2.halfWidth) - r2.xAnchorOffset);
+      vy =
+        r1.y +
+        Math.abs(r1.halfHeight) -
+        r1.yAnchorOffset -
+        (r2.y + Math.abs(r2.halfHeight) - r2.yAnchorOffset);
     }
 
     //Figure out the combined half-widths and half-heights
@@ -554,11 +663,9 @@ class Bump {
 
     //Check whether vx is less than the combined half widths
     if (Math.abs(vx) < combinedHalfWidths) {
-
       //A collision might be occurring!
       //Check whether vy is less than the combined half heights
       if (Math.abs(vy) < combinedHalfHeights) {
-
         //A collision has occurred! This is good!
         //Find out the size of the overlap on both the X and Y axes
         overlapX = combinedHalfWidths - Math.abs(vx);
@@ -573,11 +680,11 @@ class Bump {
           //But on which side? vy can tell us
 
           if (vy > 0) {
-            collision = "top";
+            collision = 'top';
             //Move the rectangle out of the collision
             r1.y = r1.y + overlapY;
           } else {
-            collision = "bottom";
+            collision = 'bottom';
             //Move the rectangle out of the collision
             r1.y = r1.y - overlapY;
           }
@@ -594,18 +701,17 @@ class Bump {
             //Bounce r1 off the surface
             //this.bounceOffSurface(r1, s);
             */
-
           }
         } else {
           //The collision is happening on the Y axis
           //But on which side? vx can tell us
 
           if (vx > 0) {
-            collision = "left";
+            collision = 'left';
             //Move the rectangle out of the collision
             r1.x = r1.x + overlapX;
           } else {
-            collision = "right";
+            collision = 'right';
             //Move the rectangle out of the collision
             r1.x = r1.x - overlapX;
           }
@@ -622,7 +728,6 @@ class Bump {
             //Bounce r1 off the surface
             this.bounceOffSurface(r1, s);
             */
-
           }
         }
       } else {
@@ -647,10 +752,9 @@ class Bump {
   */
 
   hitTestRectangle(r1, r2, global = false) {
-
     //Add collision properties
-    if (!r1._bumpPropertiesAdded) this.addCollisionProperties(r1); 
-    if (!r2._bumpPropertiesAdded) this.addCollisionProperties(r2); 
+    if (!r1._bumpPropertiesAdded) this.addCollisionProperties(r1);
+    if (!r2._bumpPropertiesAdded) this.addCollisionProperties(r2);
 
     let hit, combinedHalfWidths, combinedHalfHeights, vx, vy;
 
@@ -659,11 +763,27 @@ class Bump {
 
     //Calculate the distance vector
     if (global) {
-      vx = (r1.gx + Math.abs(r1.halfWidth) - r1.xAnchorOffset) - (r2.gx + Math.abs(r2.halfWidth) - r2.xAnchorOffset);
-      vy = (r1.gy + Math.abs(r1.halfHeight) - r1.yAnchorOffset) - (r2.gy + Math.abs(r2.halfHeight) - r2.yAnchorOffset);
+      vx =
+        r1.gx +
+        Math.abs(r1.halfWidth) -
+        r1.xAnchorOffset -
+        (r2.gx + Math.abs(r2.halfWidth) - r2.xAnchorOffset);
+      vy =
+        r1.gy +
+        Math.abs(r1.halfHeight) -
+        r1.yAnchorOffset -
+        (r2.gy + Math.abs(r2.halfHeight) - r2.yAnchorOffset);
     } else {
-      vx = (r1.x + Math.abs(r1.halfWidth) - r1.xAnchorOffset) - (r2.x + Math.abs(r2.halfWidth) - r2.xAnchorOffset);
-      vy = (r1.y + Math.abs(r1.halfHeight) - r1.yAnchorOffset) - (r2.y + Math.abs(r2.halfHeight) - r2.yAnchorOffset);
+      vx =
+        r1.x +
+        Math.abs(r1.halfWidth) -
+        r1.xAnchorOffset -
+        (r2.x + Math.abs(r2.halfWidth) - r2.xAnchorOffset);
+      vy =
+        r1.y +
+        Math.abs(r1.halfHeight) -
+        r1.yAnchorOffset -
+        (r2.y + Math.abs(r2.halfHeight) - r2.yAnchorOffset);
     }
 
     //Figure out the combined half-widths and half-heights
@@ -672,19 +792,15 @@ class Bump {
 
     //Check for a collision on the x axis
     if (Math.abs(vx) < combinedHalfWidths) {
-
       //A collision might be occuring. Check for a collision on the y axis
       if (Math.abs(vy) < combinedHalfHeights) {
-
         //There's definitely a collision happening
         hit = true;
       } else {
-
         //There's no collision on the y axis
         hit = false;
       }
     } else {
-
       //There's no collision on the x axis
       hit = false;
     }
@@ -703,17 +819,16 @@ class Bump {
   */
 
   hitTestCircleRectangle(c1, r1, global = false) {
-
     //Add collision properties
-    if (!r1._bumpPropertiesAdded) this.addCollisionProperties(r1); 
-    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1); 
+    if (!r1._bumpPropertiesAdded) this.addCollisionProperties(r1);
+    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1);
 
     let region, collision, c1x, c1y, r1x, r1y;
 
     //Use either global or local coordinates
     if (global) {
       c1x = c1.gx;
-      c1y = c1.gy
+      c1y = c1.gy;
       r1x = r1.gx;
       r1y = r1.gy;
     } else {
@@ -724,48 +839,71 @@ class Bump {
     }
 
     //Is the circle above the rectangle's top edge?
-    if (c1y - c1.yAnchorOffset < r1y - Math.abs(r1.halfHeight) - r1.yAnchorOffset) {
-
+    if (
+      c1y - c1.yAnchorOffset <
+      r1y - Math.abs(r1.halfHeight) - r1.yAnchorOffset
+    ) {
       //If it is, we need to check whether it's in the
       //top left, top center or top right
-      if (c1x - c1.xAnchorOffset < r1x - 1 - Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "topLeft";
-      } else if (c1x - c1.xAnchorOffset > r1x + 1 + Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "topRight";
+      if (
+        c1x - c1.xAnchorOffset <
+        r1x - 1 - Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'topLeft';
+      } else if (
+        c1x - c1.xAnchorOffset >
+        r1x + 1 + Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'topRight';
       } else {
-        region = "topMiddle";
+        region = 'topMiddle';
       }
     }
 
     //The circle isn't above the top edge, so it might be
     //below the bottom edge
-    else if (c1y - c1.yAnchorOffset > r1y + Math.abs(r1.halfHeight) - r1.yAnchorOffset) {
-
+    else if (
+      c1y - c1.yAnchorOffset >
+      r1y + Math.abs(r1.halfHeight) - r1.yAnchorOffset
+    ) {
       //If it is, we need to check whether it's in the bottom left,
       //bottom center, or bottom right
-      if (c1x - c1.xAnchorOffset < r1x - 1 - Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "bottomLeft";
-      } else if (c1x - c1.xAnchorOffset > r1x + 1 + Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "bottomRight";
+      if (
+        c1x - c1.xAnchorOffset <
+        r1x - 1 - Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'bottomLeft';
+      } else if (
+        c1x - c1.xAnchorOffset >
+        r1x + 1 + Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'bottomRight';
       } else {
-        region = "bottomMiddle";
+        region = 'bottomMiddle';
       }
     }
 
     //The circle isn't above the top edge or below the bottom edge,
     //so it must be on the left or right side
     else {
-      if (c1x - c1.xAnchorOffset < r1x - Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "leftMiddle";
+      if (
+        c1x - c1.xAnchorOffset <
+        r1x - Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'leftMiddle';
       } else {
-        region = "rightMiddle";
+        region = 'rightMiddle';
       }
     }
 
     //Is this the circle touching the flat sides
     //of the rectangle?
-    if (region === "topMiddle" || region === "bottomMiddle" || region === "leftMiddle" || region === "rightMiddle") {
-
+    if (
+      region === 'topMiddle' ||
+      region === 'bottomMiddle' ||
+      region === 'leftMiddle' ||
+      region === 'rightMiddle'
+    ) {
       //Yes, it is, so do a standard rectangle vs. rectangle collision test
       collision = this.hitTestRectangle(c1, r1, global);
     }
@@ -773,25 +911,25 @@ class Bump {
     //The circle is touching one of the corners, so do a
     //circle vs. point collision test
     else {
-      let point = {};
+      const point: Vector = {};
 
       switch (region) {
-        case "topLeft":
+        case 'topLeft':
           point.x = r1x - r1.xAnchorOffset;
           point.y = r1y - r1.yAnchorOffset;
           break;
 
-        case "topRight":
+        case 'topRight':
           point.x = r1x + r1.width - r1.xAnchorOffset;
           point.y = r1y - r1.yAnchorOffset;
           break;
 
-        case "bottomLeft":
+        case 'bottomLeft':
           point.x = r1x - r1.xAnchorOffset;
           point.y = r1y + r1.height - r1.yAnchorOffset;
           break;
 
-        case "bottomRight":
+        case 'bottomRight':
           point.x = r1x + r1.width - r1.xAnchorOffset;
           point.y = r1y + r1.height - r1.yAnchorOffset;
       }
@@ -819,9 +957,8 @@ class Bump {
   */
 
   hitTestCirclePoint(c1, point, global = false) {
-
     //Add collision properties
-    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1); 
+    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1);
 
     //A point is just a circle with a diameter of
     //1 pixel, so we can cheat. All we need to do is an ordinary circle vs. circle
@@ -839,7 +976,7 @@ class Bump {
     point._bumpPropertiesAdded = true;
     return this.hitTestCircle(c1, point, global);
   }
- 
+
   /*
   circleRectangleCollision
   ------------------------
@@ -849,13 +986,10 @@ class Bump {
   b. A sprite object with `centerX`, `centerY`, `halfWidth` and `halfHeight` properties.
   */
 
-  circleRectangleCollision(
-    c1, r1, bounce = false, global = false
-  ) {
-
+  circleRectangleCollision(c1, r1, bounce = false, global = false) {
     //Add collision properties
-    if (!r1._bumpPropertiesAdded) this.addCollisionProperties(r1); 
-    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1); 
+    if (!r1._bumpPropertiesAdded) this.addCollisionProperties(r1);
+    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1);
 
     let region, collision, c1x, c1y, r1x, r1y;
 
@@ -873,48 +1007,71 @@ class Bump {
     }
 
     //Is the circle above the rectangle's top edge?
-    if (c1y - c1.yAnchorOffset < r1y - Math.abs(r1.halfHeight) - r1.yAnchorOffset) {
-
+    if (
+      c1y - c1.yAnchorOffset <
+      r1y - Math.abs(r1.halfHeight) - r1.yAnchorOffset
+    ) {
       //If it is, we need to check whether it's in the
       //top left, top center or top right
-      if (c1x - c1.xAnchorOffset < r1x - 1 - Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "topLeft";
-      } else if (c1x - c1.xAnchorOffset > r1x + 1 + Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "topRight";
+      if (
+        c1x - c1.xAnchorOffset <
+        r1x - 1 - Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'topLeft';
+      } else if (
+        c1x - c1.xAnchorOffset >
+        r1x + 1 + Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'topRight';
       } else {
-        region = "topMiddle";
+        region = 'topMiddle';
       }
     }
 
     //The circle isn't above the top edge, so it might be
     //below the bottom edge
-    else if (c1y - c1.yAnchorOffset > r1y + Math.abs(r1.halfHeight) - r1.yAnchorOffset) {
-
+    else if (
+      c1y - c1.yAnchorOffset >
+      r1y + Math.abs(r1.halfHeight) - r1.yAnchorOffset
+    ) {
       //If it is, we need to check whether it's in the bottom left,
       //bottom center, or bottom right
-      if (c1x - c1.xAnchorOffset < r1x - 1 - Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "bottomLeft";
-      } else if (c1x - c1.xAnchorOffset > r1x + 1 + Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "bottomRight";
+      if (
+        c1x - c1.xAnchorOffset <
+        r1x - 1 - Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'bottomLeft';
+      } else if (
+        c1x - c1.xAnchorOffset >
+        r1x + 1 + Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'bottomRight';
       } else {
-        region = "bottomMiddle";
+        region = 'bottomMiddle';
       }
     }
 
     //The circle isn't above the top edge or below the bottom edge,
     //so it must be on the left or right side
     else {
-      if (c1x - c1.xAnchorOffset < r1x - Math.abs(r1.halfWidth) - r1.xAnchorOffset) {
-        region = "leftMiddle";
+      if (
+        c1x - c1.xAnchorOffset <
+        r1x - Math.abs(r1.halfWidth) - r1.xAnchorOffset
+      ) {
+        region = 'leftMiddle';
       } else {
-        region = "rightMiddle";
+        region = 'rightMiddle';
       }
     }
 
     //Is this the circle touching the flat sides
     //of the rectangle?
-    if (region === "topMiddle" || region === "bottomMiddle" || region === "leftMiddle" || region === "rightMiddle") {
-
+    if (
+      region === 'topMiddle' ||
+      region === 'bottomMiddle' ||
+      region === 'leftMiddle' ||
+      region === 'rightMiddle'
+    ) {
       //Yes, it is, so do a standard rectangle vs. rectangle collision test
       collision = this.rectangleCollision(c1, r1, bounce, global);
     }
@@ -922,25 +1079,25 @@ class Bump {
     //The circle is touching one of the corners, so do a
     //circle vs. point collision test
     else {
-      let point = {};
+      const point: Vector = {};
 
       switch (region) {
-        case "topLeft":
+        case 'topLeft':
           point.x = r1x - r1.xAnchorOffset;
           point.y = r1y - r1.yAnchorOffset;
           break;
 
-        case "topRight":
+        case 'topRight':
           point.x = r1x + r1.width - r1.xAnchorOffset;
           point.y = r1y - r1.yAnchorOffset;
           break;
 
-        case "bottomLeft":
+        case 'bottomLeft':
           point.x = r1x - r1.xAnchorOffset;
           point.y = r1y + r1.height - r1.yAnchorOffset;
           break;
 
-        case "bottomRight":
+        case 'bottomRight':
           point.x = r1x + r1.width - r1.xAnchorOffset;
           point.y = r1y + r1.height - r1.yAnchorOffset;
       }
@@ -966,9 +1123,8 @@ class Bump {
   */
 
   circlePointCollision(c1, point, bounce = false, global = false) {
-
     //Add collision properties
-    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1); 
+    if (!c1._bumpPropertiesAdded) this.addCollisionProperties(c1);
 
     //A point is just a circle with a diameter of
     //1 pixel, so we can cheat. All we need to do is an ordinary circle vs. circle
@@ -1001,14 +1157,14 @@ class Bump {
   */
 
   bounceOffSurface(o, s) {
-
     //Add collision properties
-    if (!o._bumpPropertiesAdded) this.addCollisionProperties(o); 
+    if (!o._bumpPropertiesAdded) this.addCollisionProperties(o);
 
-    let dp1, dp2,
-      p1 = {},
-      p2 = {},
-      bounce = {},
+    let dp1,
+      dp2,
+      p1: Vector = {},
+      p2: Vector = {},
+      bounce: Vector = {},
       mass = o.mass || 1;
 
     //1. Calculate the collision surface's properties
@@ -1094,7 +1250,7 @@ class Bump {
   `collision` will be `undefined`. 
   */
 
- /*
+  /*
   contain(sprite, container, bounce = false, extra = undefined) {
     //Helper methods that compensate for any possible shift the the
     //sprites' anchor points
@@ -1169,9 +1325,8 @@ class Bump {
   }
   */
   contain(sprite, container, bounce = false, extra = undefined) {
-
     //Add collision properties
-    if (!sprite._bumpPropertiesAdded) this.addCollisionProperties(sprite); 
+    if (!sprite._bumpPropertiesAdded) this.addCollisionProperties(sprite);
 
     //Give the container x and y anchor offset values, if it doesn't
     //have any
@@ -1185,8 +1340,10 @@ class Bump {
     let collision = new Set();
 
     //Left
-    if (sprite.x - sprite.xAnchorOffset < container.x - sprite.parent.gx - container.xAnchorOffset) {
-
+    if (
+      sprite.x - sprite.xAnchorOffset <
+      container.x - sprite.parent.gx - container.xAnchorOffset
+    ) {
       //Bounce the sprite if `bounce` is true
       if (bounce) sprite.vx *= -1;
 
@@ -1195,34 +1352,59 @@ class Bump {
       if (sprite.mass) sprite.vx /= sprite.mass;
 
       //Reposition the sprite inside the container
-      sprite.x = container.x - sprite.parent.gx - container.xAnchorOffset + sprite.xAnchorOffset;
+      sprite.x =
+        container.x -
+        sprite.parent.gx -
+        container.xAnchorOffset +
+        sprite.xAnchorOffset;
 
       //Make a record of the side which the container hit
-      collision.add("left");
+      collision.add('left');
     }
 
     //Top
-    if (sprite.y - sprite.yAnchorOffset < container.y - sprite.parent.gy - container.yAnchorOffset) {
+    if (
+      sprite.y - sprite.yAnchorOffset <
+      container.y - sprite.parent.gy - container.yAnchorOffset
+    ) {
       if (bounce) sprite.vy *= -1;
       if (sprite.mass) sprite.vy /= sprite.mass;
-      sprite.y = container.y - sprite.parent.gy - container.yAnchorOffset + sprite.yAnchorOffset;
-      collision.add("top");
+      sprite.y =
+        container.y -
+        sprite.parent.gy -
+        container.yAnchorOffset +
+        sprite.yAnchorOffset;
+      collision.add('top');
     }
 
     //Right
-    if (sprite.x - sprite.xAnchorOffset + sprite.width > container.width - container.xAnchorOffset) {
+    if (
+      sprite.x - sprite.xAnchorOffset + sprite.width >
+      container.width - container.xAnchorOffset
+    ) {
       if (bounce) sprite.vx *= -1;
       if (sprite.mass) sprite.vx /= sprite.mass;
-      sprite.x = container.width - sprite.width - container.xAnchorOffset + sprite.xAnchorOffset;
-      collision.add("right");
+      sprite.x =
+        container.width -
+        sprite.width -
+        container.xAnchorOffset +
+        sprite.xAnchorOffset;
+      collision.add('right');
     }
 
     //Bottom
-    if (sprite.y - sprite.yAnchorOffset + sprite.height > container.height - container.yAnchorOffset) {
+    if (
+      sprite.y - sprite.yAnchorOffset + sprite.height >
+      container.height - container.yAnchorOffset
+    ) {
       if (bounce) sprite.vy *= -1;
       if (sprite.mass) sprite.vy /= sprite.mass;
-      sprite.y = container.height - sprite.height - container.yAnchorOffset + sprite.yAnchorOffset;
-      collision.add("bottom");
+      sprite.y =
+        container.height -
+        sprite.height -
+        container.yAnchorOffset +
+        sprite.yAnchorOffset;
+      collision.add('bottom');
     }
 
     //If there were no collisions, set `collision` to `undefined`
@@ -1234,19 +1416,18 @@ class Bump {
 
     //Return the `collision` value
     return collision;
-  } 
+  }
 
   //`outsideBounds` checks whether a sprite is outide the boundary of
   //another object. It returns an object called `collision`. `collision` will be `undefined` if there's no
   //collision. But if there is a collision, `collision` will be
   //returned as a Set containg strings that tell you which boundary
-  //side was crossed: "left", "right", "top" or "bottom" 
+  //side was crossed: "left", "right", "top" or "bottom"
   outsideBounds(s, bounds, extra) {
-
-    let x = bounds.x,
-        y = bounds.y,
-        width = bounds.width,
-        height = bounds.height;
+    const x = bounds.x,
+      y = bounds.y,
+      width = bounds.width,
+      height = bounds.height;
 
     //The `collision` object is used to store which
     //side of the containing rectangle the sprite hits
@@ -1254,19 +1435,19 @@ class Bump {
 
     //Left
     if (s.x < x - s.width) {
-      collision.add("left");
+      collision.add('left');
     }
     //Top
     if (s.y < y - s.height) {
-      collision.add("top");
+      collision.add('top');
     }
     //Right
     if (s.x > width + s.width) {
-      collision.add("right");
+      collision.add('right');
     }
     //Bottom
     if (s.y > height + s.height) {
-      collision.add("bottom");
+      collision.add('bottom');
     }
 
     //If there were no collisions, set `collision` to `undefined`
@@ -1297,10 +1478,9 @@ class Bump {
         return dimension / 2;
       }
     } else {
-      return dimension; 
+      return dimension;
     }
   }
-  
 
   /*
   hit
@@ -1310,23 +1490,25 @@ class Bump {
   */
 
   hit(a, b, react = false, bounce = false, global, extra = undefined) {
-
     //Local references to bump's collision methods
-    let hitTestPoint = this.hitTestPoint.bind(this),
-        hitTestRectangle = this.hitTestRectangle.bind(this),
-        hitTestCircle = this.hitTestCircle.bind(this),
-        movingCircleCollision = this.movingCircleCollision.bind(this),
-        circleCollision = this.circleCollision.bind(this),
-        hitTestCircleRectangle = this.hitTestCircleRectangle.bind(this),
-        rectangleCollision = this.rectangleCollision.bind(this),
-        circleRectangleCollision = this.circleRectangleCollision.bind(this);
+    const hitTestPoint = this.hitTestPoint.bind(this),
+      hitTestRectangle = this.hitTestRectangle.bind(this),
+      hitTestCircle = this.hitTestCircle.bind(this),
+      movingCircleCollision = this.movingCircleCollision.bind(this),
+      circleCollision = this.circleCollision.bind(this),
+      hitTestCircleRectangle = this.hitTestCircleRectangle.bind(this),
+      rectangleCollision = this.rectangleCollision.bind(this),
+      circleRectangleCollision = this.circleRectangleCollision.bind(this);
 
     let collision,
       aIsASprite = a.parent !== undefined,
       bIsASprite = b.parent !== undefined;
 
     //Check to make sure one of the arguments isn't an array
-    if (aIsASprite && b instanceof Array || bIsASprite && a instanceof Array) {
+    if (
+      (aIsASprite && b instanceof Array) ||
+      (bIsASprite && a instanceof Array)
+    ) {
       //If it is, check for a collision between a sprite and an array
       spriteVsArray();
     } else {
@@ -1337,7 +1519,7 @@ class Bump {
     }
 
     //Return the result of the collision.
-    //It will be `undefined` if there's no collision and `true` if 
+    //It will be `undefined` if there's no collision and `true` if
     //there is a collision. `rectangleCollision` sets `collsision` to
     //"top", "bottom", "left" or "right" depeneding on which side the
     //collision is occuring on
@@ -1347,8 +1529,8 @@ class Bump {
       //Are `a` and `b` both sprites?
       //(We have to check again if this function was called from
       //`spriteVsArray`)
-      let aIsASprite = a.parent !== undefined;
-      let bIsASprite = b.parent !== undefined;
+      const aIsASprite = a.parent !== undefined;
+      const bIsASprite = b.parent !== undefined;
 
       if (aIsASprite && bIsASprite) {
         //Yes, but what kind of sprites?
@@ -1370,18 +1552,20 @@ class Bump {
         return hitTestPoint(a, b);
       } else {
         //The user is trying to test some incompatible objects
-        throw new Error(`I'm sorry, ${a} and ${b} cannot be use together in a collision test.'`);
+        throw new Error(
+          `I'm sorry, ${a} and ${b} cannot be use together in a collision test.'`
+        );
       }
     }
 
     function spriteVsArray() {
       //If `a` happens to be the array, flip it around so that it becomes `b`
       if (a instanceof Array) {
-        let [a, b] = [b, a];
+        [a, b] = [b, a];
       }
       //Loop through the array in reverse
       for (let i = b.length - 1; i >= 0; i--) {
-        let sprite = b[i];
+        const sprite = b[i];
         collision = findCollisionType(a, sprite);
         if (collision && extra) extra(collision, sprite);
       }

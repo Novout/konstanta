@@ -17,7 +17,9 @@ export const saveAll = ({ player }, context) => {
 };
 
 export const loadAll = (context) => {
-  let obj = { context };
+  const obj: { context: any; player?: ReturnType<typeof loadPlayer> } = {
+    context
+  };
 
   if (!context) Debugger.ThrowError('context Object not exist!');
 

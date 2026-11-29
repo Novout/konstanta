@@ -7,7 +7,7 @@ export const createStores = (nodes, FOREST, options) => {
     if (node.background === FOREST[2][0]) {
       if (generateStore(options?.spawn?.store) && node.parent_quantity === 0) {
         node.parent_quantity++;
-        const item = {};
+        const item: Record<string, any> = {};
         item.background = 'foresthouse';
         item.id = `${item.background}${node.id}`;
         item.x = node.x + node.width / 2;

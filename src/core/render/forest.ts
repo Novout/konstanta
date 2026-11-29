@@ -1,12 +1,13 @@
 import { Sprite, Rectangle, Texture } from '@/pixi/alias';
+import type { MapSprite } from '@/types';
 import { generateAddons, generateItems } from '@/generate/forest';
 import { createNodes } from '@/generate/map/node';
 
 export const FirstLayerRender = (stage, resources, options) => {
   const nodes = createNodes(options);
-  const _nodes = [];
+  const _nodes: MapSprite[] = [];
   nodes.forEach((node) => {
-    let _node = new Sprite(resources[node.background].texture);
+    const _node = new Sprite(resources[node.background].texture) as MapSprite;
     _node.interactive = false;
     _node.buttonMode = false;
     _node.background = node.background;
@@ -25,10 +26,10 @@ export const FirstLayerRender = (stage, resources, options) => {
 
 export const SecondLayerRender = (stage, resources, nodes, options) => {
   const items = generateAddons(nodes, options);
-  const _items = [];
+  const _items: MapSprite[] = [];
   items.forEach((item) => {
-    let _resource = resources[item.background];
-    let _item;
+    const _resource = resources[item.background];
+    let _item: MapSprite;
 
     if (item.background === 'chests') {
       _item = new Sprite(
@@ -57,10 +58,10 @@ export const SecondLayerRender = (stage, resources, nodes, options) => {
 
 export const ThirdLayerRender = (stage, resources, nodes, options) => {
   const items = generateItems(nodes, options);
-  const _items = [];
+  const _items: MapSprite[] = [];
   items.forEach((item) => {
-    let _resource = resources[item.background];
-    let _item;
+    const _resource = resources[item.background];
+    let _item: MapSprite;
 
     if (item.background.includes('altar')) {
       _item = new Sprite(_resource.texture);

@@ -9,16 +9,64 @@ import {
   SBox
 } from '@/pixi/alias';
 import { FXAA, UIAlpha } from '@/utils/webgl';
+import type { Container as PixiContainer, Filter, ITextStyle } from 'pixi.js';
+import type { ItemSprite } from '@/types';
+
+export interface Positional {
+  x?: number;
+  y?: number;
+  absolute?: boolean;
+  center?: boolean;
+  invisible?: boolean;
+  anchor?: boolean;
+}
+
+export interface TextOptions {
+  button?: boolean;
+  filters?: Filter[];
+  positional?: Positional | false;
+}
+
+export interface GraphicsRunner {
+  fake?: boolean;
+  fill?: number;
+  rectangle?: number[];
+  filters?: Filter[];
+  button?: boolean;
+  alpha?: number | boolean;
+  invisible?: boolean;
+}
+
+export interface Size {
+  width: number;
+  height: number;
+  center?: boolean;
+}
+
+export interface ScrollBoxOptions {
+  filters?: Filter[];
+  scrollableX?: boolean;
+  scrollableY?: boolean;
+}
+
+/**
+ * Container do Pixi com propriedades livres anexadas pelo jogo.
+ *
+ * Pixi container with free-form properties attached by the game.
+ */
+export type KContainerType = PixiContainer & Record<string, any>;
+
+type Stage = PixiContainer;
 
 export const KText = (
-  title,
-  stage,
-  style = {
+  title: string,
+  stage: Stage,
+  style: Partial<ITextStyle> = {
     fontFamily: 'Poppins',
     fontSize: 24,
     fontWeight: 'bold'
   },
-  options = {
+  options: TextOptions = {
     button: false,
     filters: [],
     positional: false
@@ -57,11 +105,11 @@ export const KText = (
 };
 
 export const KContainer = (
-  stage,
-  positional = { x: 1000, y: 1000, center: false },
-  append = []
-) => {
-  const _container = new Container();
+  stage: Stage,
+  positional: Positional = { x: 1000, y: 1000, center: false },
+  append: [string, any][] = []
+): KContainerType => {
+  const _container: KContainerType = new Container();
   _container.position.set(positional.x, positional.y);
   append?.forEach((item) => {
     _container[item[0]] = item[1];
@@ -73,16 +121,14 @@ export const KContainer = (
     _container.pivot.y = _container.height / 2;
   }
 
-  positional.invisible
-    ? (_container.visible = false)
-    : (_container.visible = true);
+  _container.visible = !positional.invisible;
 
   return _container;
 };
 
 export const KGraphics = (
-  stage,
-  runner = {
+  stage: Stage,
+  runner: GraphicsRunner = {
     fake: false,
     fill: 0x66bd99,
     rectangle: [0, 0, 256, 256],
@@ -90,7 +136,7 @@ export const KGraphics = (
     button: false,
     alpha: 1
   },
-  positional = undefined
+  positional: Positional = undefined
 ) => {
   const _graphics = new Graphics();
   if (runner.fill) _graphics.beginFill(runner.fill);
@@ -109,7 +155,7 @@ export const KGraphics = (
   }
 
   runner.alpha ? (_graphics.alpha = 0) : (_graphics.alpha = 1);
-  runner.invisible ? (_graphics.visible = 0) : (_graphics.visible = 1);
+  _graphics.visible = !runner.invisible;
 
   if (positional) {
     if (positional.absolute) {
@@ -132,11 +178,11 @@ export const KGraphics = (
 };
 
 export const KImage = (
-  stage,
+  stage: Stage,
   item,
   resources,
-  size = { width: 100, height: 100 },
-  positional = undefined
+  size: Size = { width: 100, height: 100 },
+  positional: Positional = undefined
 ) => {
   const _image = new Sprite(resources[item.sprite.path_inventory].texture);
   _image.width = size.width;
@@ -159,11 +205,11 @@ export const KImage = (
 };
 
 export const KSprite = (
-  stage,
+  stage: Stage,
   resources,
-  item,
-  size = { width: 100, height: 100 },
-  positional = undefined
+  item: string,
+  size: Size = { width: 100, height: 100 },
+  positional: Positional = undefined
 ) => {
   const _image = new Sprite(resources[item].texture);
   _image.width = size.width;
@@ -187,14 +233,14 @@ export const KSprite = (
 };
 
 export const KTileset = (
-  stage,
+  stage: Stage,
   item,
   resources,
-  size = { width: 100, height: 100 },
-  positional = undefined,
+  size: Size = { width: 100, height: 100 },
+  positional: Positional = undefined,
   path = 'item_inventory_main'
 ) => {
-  let _resource = resources[path];
+  const _resource = resources[path];
   const _image = new Sprite(
     new Texture(
       _resource.texture,
@@ -205,7 +251,7 @@ export const KTileset = (
         item.sprite.size[1]
       )
     )
-  );
+  ) as ItemSprite;
   _image.base = item;
   if (!positional.anchor) _image.anchor.set(0.5);
   _image.width = size.width;
@@ -228,10 +274,10 @@ export const KTileset = (
 };
 
 export const KScrollBox = (
-  stage,
-  positional = { x: 1000, y: 1000 },
-  size = { width: 500, height: 200 },
-  options = {}
+  stage: Stage,
+  positional: Positional = { x: 1000, y: 1000 },
+  size: Size = { width: 500, height: 200 },
+  options: ScrollBoxOptions = {}
 ) => {
   const _box = new SBox({ boxWidth: size.width, boxHeight: size.height });
 
@@ -254,7 +300,11 @@ export const KScrollBox = (
   return _box;
 };
 
-export const KInteractiveButton = (title, stage, options = {}) => {
+export const KInteractiveButton = (
+  title: string,
+  stage: Stage,
+  options: { removeAlpha?: boolean } = {}
+) => {
   const container = KGraphics(stage, {
     fill: 0x66bd99,
     rectangle: [0, 0, 256, 64],
@@ -276,5 +326,5 @@ export const KInteractiveButton = (title, stage, options = {}) => {
     }
   );
 
-  return [container, text];
+  return [container, text] as const;
 };

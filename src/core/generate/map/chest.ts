@@ -1,4 +1,5 @@
 import ITEMS from '@/defines/items.json';
+import type { ItemData } from '@/types';
 import * as Debugger from '@/debugger';
 
 export const getGenerateItem = (player) => {
@@ -9,7 +10,7 @@ export const getGenerateItem = (player) => {
   );
   const _random = Math.floor(Math.random() * _items.length);
 
-  const _item = _items[_random];
+  const _item: ItemData = _items[_random];
   if (!_item) Debugger.ThrowError('Item not exists in generate.');
 
   _item.colorBackground =
@@ -18,7 +19,7 @@ export const getGenerateItem = (player) => {
       uncommon: 0x84daff,
       epic: 0xb884ff,
       legendary: 0xff8c4b
-    }[_item.rarity] || '';
+    }[_item.rarity] || 0;
 
   if (!_item.colorBackground)
     Debugger.ThrowError('Item rarity not exists in generate.');

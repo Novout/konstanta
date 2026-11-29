@@ -1,4 +1,5 @@
 import { AnimatedSprite } from '@/pixi/alias';
+import type { PlayerSprite } from '@/types';
 import { createPlayer } from '@/rig/player';
 import { generatePlayerItem, setInitialPlayerItem } from '@/generate/items';
 import { loadPlayer } from '@/serialize/rig/player';
@@ -7,7 +8,7 @@ import PLAYER from '@/defines/rig/player.json';
 
 export const PlayerLayerRender = (stage, resources) => {
   const player = createPlayer(resources);
-  const _player = new AnimatedSprite(player.texture.stand);
+  const _player = new AnimatedSprite(player.texture.stand) as PlayerSprite;
   _player.id = PLAYER.id;
   _player.texture_actually = PLAYER.texture_actually;
   _player.y = PLAYER.y;
@@ -46,7 +47,7 @@ export const LoadPlayerLayerRender = (stage, resources, context) => {
   const old_player = loadPlayer(context);
   const player_base = createPlayer(resources);
   const player = loadPlayer(context);
-  const _player = new AnimatedSprite(player_base.texture.stand);
+  const _player = new AnimatedSprite(player_base.texture.stand) as PlayerSprite;
   _player.id = player.id;
   _player.texture_actually = player.texture_actually;
 

@@ -88,7 +88,7 @@ export default (context, options) => {
 
   const [app, _, renderer, container] = createMap(context);
 
-  FullContextSize(renderer, container, context);
+  FullContextSize(renderer, container);
 
   const loop = (delta) => {
     PlayerKeyboardListener(delta, player[0], player[1], options);

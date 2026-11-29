@@ -1,11 +1,11 @@
 import { Texture, BaseTexture, Rectangle } from '@/pixi/alias';
 
 export const createPlayer = (resources) => {
-  let resource_idle = BaseTexture.from(resources['player_ide'].url);
-  let resource_run = BaseTexture.from(resources['player_run'].url);
-  let resource_attack = BaseTexture.from(resources['player_attack'].url);
-  let w = 80;
-  let h = 80;
+  const resource_idle = BaseTexture.from(resources['player_ide'].url);
+  const resource_run = BaseTexture.from(resources['player_run'].url);
+  const resource_attack = BaseTexture.from(resources['player_attack'].url);
+  const w = 80;
+  const h = 80;
   // localStorage request;
   return {
     texture: {

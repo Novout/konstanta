@@ -4,7 +4,7 @@ import * as Debugger from '@/debugger';
 
 /**
  * Objeto de Filtros do Pixi-Filters para deixar itens transparentes.
- * 
+ *
  * Pixi-Filters object to make items transparent.
  * @returns {Array<Filters>} Lista de Filtros do Pixi-Filters
  */
@@ -18,15 +18,19 @@ export const UIAlpha = () => {
 
 /**
  * Filtro do Pixi-Filters para habilitar FXAA no objeto anexado.
- * 
+ *
  * Pixi-Filters filter to enable FXAA no attached objects.
  * @returns {Filter} Filtros do Pixi-Filters
  */
-export const FXAA = () => (new filters.FXAAFilter().enabled = true);
+export const FXAA = () => {
+  const fxaa = new filters.FXAAFilter();
+  fxaa.enabled = true;
+  return fxaa;
+};
 
 /**
  * Filtro do Pixi-Filters para emitir iluminação externa.
- * 
+ *
  * Pixi-Filters filter to emit external lighting.
  * @param {number} [_color=0x66bd99] HEX Color
  */
@@ -41,7 +45,7 @@ export const InterfaceGlow = (_color = 0x66bd99) =>
 
 /**
  * Apenas renderiza o canvas se o navegador tiver WEBGL.
- * 
+ *
  * Only render the canvas if the browser has WEBGL.
  */
 export const OnlyWEBGL = () => {

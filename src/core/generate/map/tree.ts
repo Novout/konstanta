@@ -12,7 +12,7 @@ export const createTrees = (nodes, FOREST, options) => {
         node.parent_quantity === 0
       ) {
         node.parent_quantity++;
-        const item = {};
+        const item: Record<string, any> = {};
         item.background = textureBackground([
           ['tree', 50],
           ['tree2', 100]

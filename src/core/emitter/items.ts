@@ -1,12 +1,12 @@
 import ITEMS from '@/defines/items.json';
-import { Sprite, Texture, Rectangle, resources } from '@/pixi/alias';
+import { Sprite, Texture, Rectangle, LoaderShared } from '@/pixi/alias';
 
 export const SpawnInitialItem = (stage, player) => {
   const [item] = ITEMS.filter((item) => item.effects_tags.includes('initial'));
-  const _resource = resources.shared[item.sprite.path];
+  const _resource = LoaderShared.resources[item.sprite.path_emitter];
   const _item = new Sprite(
     new Texture(
-      _resource.texture,
+      _resource.texture.baseTexture,
       new Rectangle(
         item.sprite.positional[0] * item.sprite.size[0],
         item.sprite.positional[1] * item.sprite.size[1],

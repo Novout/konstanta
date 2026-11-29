@@ -39,7 +39,7 @@ export default () => {
     const rendererCreate = () => {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
-        canvas: document.getElementById('canvas')
+        canvas: document.getElementById('canvas') as HTMLCanvasElement
       });
       renderer.setSize(window.innerWidth, window.innerHeight);
       scene.fog = new THREE.FogExp2(0x000000, 0.001);
@@ -88,7 +88,7 @@ export default () => {
           reflectivity: 1,
           clearcoat: 1
         });
-        let mesh = new THREE.Mesh(geometry, material);
+        const mesh = new THREE.Mesh(geometry, material);
         mesh.position.x = Math.random() * 1000 - 500;
         mesh.position.y = Math.random() * 1000 - 500;
         mesh.position.z = i;
@@ -103,7 +103,7 @@ export default () => {
           reflectivity: 1,
           clearcoat: 1
         });
-        let mesh = new THREE.Mesh(geometry_minify, material);
+        const mesh = new THREE.Mesh(geometry_minify, material);
         mesh.position.x = Math.random() * 1000 - 500;
         mesh.position.y = Math.random() * 1000 - 500;
         mesh.position.z = i;
@@ -146,7 +146,7 @@ export default () => {
           intersects[i].object.geometry.type === 'SphereGeometry' ||
           intersects[i].object.geometry.type === 'IcosahedronGeometry'
         ) {
-          tl = new GSAP.timeline({ delay: 0.05 });
+          tl = GSAP.timeline({ delay: 0.05 });
           tl.to(intersects[i].object.scale, 1, {
             x: 10,
             y: 10,
@@ -211,7 +211,7 @@ export default () => {
   };
 
   const unmounted = () => {
-    scene.remove.apply(scene, scene.children);
+    scene.remove(...scene.children);
     document.querySelector('#canvas').remove();
     document.querySelector('#base').remove();
   };

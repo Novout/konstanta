@@ -1,4 +1,5 @@
 import GSAP, { Expo } from 'gsap';
+import type { Container, Text } from 'pixi.js';
 
 export const OpacityContainerSwitch = (
   enter,
@@ -7,7 +8,7 @@ export const OpacityContainerSwitch = (
   cb_init = () => {}
 ) => {
   const start = () => {
-    const tl = new GSAP.timeline({ onStart: cb_init });
+    const tl = GSAP.timeline({ onStart: cb_init });
     tl.to(enter, 0.2, { alpha: 1, ease: Expo.easeIn }, 'ref')
       .to(quit, 0.2, { alpha: 0, ease: Expo.easeOut }, 'ref')
       .call(cb_finish);
@@ -19,25 +20,25 @@ export const OpacityContainerSwitch = (
 export const OpacityContainerLeave = (
   container,
   cb,
-  especific_container = false,
+  especific_container: Container | false = false,
   value = 0.1,
   spin = false,
-  text = false
+  text: Text | false = false
 ) => {
   const start = () => {
-    const tl = new GSAP.timeline({ onComplete: cb });
+    const tl = GSAP.timeline({ onComplete: cb });
     if (text) {
       tl.to(
         text.style,
         0.25,
-        { fontSize: text.style.fontSize + 6, ease: Expo.easeInOut },
+        { fontSize: Number(text.style.fontSize) + 6, ease: Expo.easeInOut },
         'item'
       )
         .to(text, 0.25, { x: text.x - 12, ease: Expo.easeInOut }, 'item')
         .to(
           text.style,
           0.5,
-          { fontSize: text.style.fontSize - 6, ease: Expo.easeIn },
+          { fontSize: Number(text.style.fontSize) - 6, ease: Expo.easeIn },
           'item+=0.4'
         )
         .to(text, 0.5, { x: text.x + 12, ease: Expo.easeIn }, 'item+=0.4');
@@ -77,7 +78,7 @@ export const OpacityContainerLeave = (
 
 export const OpacityContainerEnter = (container, cb) => {
   const start = () => {
-    const tl = new GSAP.timeline({ onStart: cb });
+    const tl = GSAP.timeline({ onStart: cb });
     tl.call(cb).to(container, 0.2, { alpha: 1, ease: Expo.easeIn });
   };
 
@@ -85,7 +86,7 @@ export const OpacityContainerEnter = (container, cb) => {
 };
 
 export const FloatingItem = (container) => {
-  const tl = new GSAP.timeline({ repeat: -1 });
+  const tl = GSAP.timeline({ repeat: -1 });
 
   const start = () => {
     tl.to(container, 0.5, { y: -3, ease: Expo.easeOut })
@@ -107,7 +108,7 @@ export const EffectText = (
   container,
   options = { color_default: 0xffffff, color_effect: 0x66bd99 }
 ) => {
-  const tl = new GSAP.timeline({
+  const tl = GSAP.timeline({
     onStart: () => {
       container.style.fill = options.color_effect;
     },
