@@ -1,0 +1,120 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import resilience from '@/defines/skills/resilience.json';
+import rage from '@/defines/skills/rage.json';
+import arcane from '@/defines/skills/arcane.json';
+import { createAltars, getAltarChoices } from './altar';
+
+const FOREST = [
+  ['forest_rock', 1],
+  ['forest2', 10],
+  ['forest1', 100]
+];
+
+const playerWithSkills = (resilience = 1, rage = 1, arcane = 1) => ({
+  skills: { resilience, rage, arcane, list: [] }
+});
+
+describe('generate/map/altar', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('getAltarChoices', () => {
+    it('oferece uma habilidade de cada árvore no primeiro altar', () => {
+      const skills = getAltarChoices(playerWithSkills());
+
+      expect(skills).toHaveLength(3);
+      expect(skills.map((skill) => skill.id).sort()).toEqual([
+        'arcane',
+        'rage',
+        'resilience'
+      ]);
+    });
+
+    it('usa a cor de cada árvore no fundo da carta', () => {
+      const colors = Object.fromEntries(
+        getAltarChoices(playerWithSkills()).map((skill) => [
+          skill.id,
+          skill.background
+        ])
+      );
+
+      expect(colors).toEqual({
+        resilience: 0x2abe10,
+        rage: 0xbe1010,
+        arcane: 0x10a1be
+      });
+    });
+
+    it('centraliza as cartas conforme a quantidade', () => {
+      const xs = (player) =>
+        getAltarChoices(player)
+          .map((skill) => skill.x)
+          .sort((a, b) => a - b);
+
+      expect(xs(playerWithSkills())).toEqual([-266, 0, 266]);
+      expect(xs(playerWithSkills(2))).toEqual([-133, 133]);
+      expect(xs(playerWithSkills(2, 2))).toEqual([0]);
+    });
+
+    it('não oferece árvores que já passaram do último nível', () => {
+      const skills = getAltarChoices(playerWithSkills(2, 1, 1));
+
+      expect(skills.map((skill) => skill.id).sort()).toEqual([
+        'arcane',
+        'rage'
+      ]);
+    });
+
+    it('devolve lista vazia (sem travar) quando não há mais habilidades', () => {
+      expect(getAltarChoices(playerWithSkills(2, 2, 2))).toEqual([]);
+    });
+
+    it('não altera os dados originais das habilidades', () => {
+      getAltarChoices(playerWithSkills());
+
+      [...resilience, ...rage, ...arcane].forEach((skill) => {
+        expect(skill).not.toHaveProperty('background');
+        expect(skill).not.toHaveProperty('x');
+      });
+    });
+  });
+
+  describe('createAltars', () => {
+    const node = (background: string) => ({
+      background,
+      x: 400,
+      y: 600,
+      width: 200,
+      height: 200,
+      parent_quantity: 0
+    });
+
+    it('cria altares apenas no chão forest2 quando a chance passa', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.9999);
+      const nodes = [node('forest2'), node('forest1'), node('forest_rock')];
+
+      const altars = createAltars(nodes, FOREST, { altar_chance: 30 });
+
+      expect(altars).toHaveLength(1);
+      expect(altars[0]).toMatchObject({
+        id: 'altar',
+        background: 'altar',
+        active: true,
+        scale: 2,
+        x: 350,
+        y: 500,
+        cwidth: 37.5,
+        cheight: 37.5
+      });
+      expect(nodes[0].parent_quantity).toBe(1);
+    });
+
+    it('não cria altar quando a chance falha', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      expect(
+        createAltars([node('forest2')], FOREST, { altar_chance: 30 })
+      ).toEqual([]);
+    });
+  });
+});

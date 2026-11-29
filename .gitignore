@@ -4,3 +4,4 @@ docs
 obs/.obsidian
 node_modules
 build
+coverage
