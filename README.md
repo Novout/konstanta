@@ -14,8 +14,8 @@ The main motivation was trying to see how far we can build scalable games (diffe
 ## Tecnologies
 
 - [Git](https://git-scm.com/)
-- [Yarn](https://yarnpkg.com/)
-- [Snowpack](https://www.snowpack.dev/)
+- [pnpm](https://pnpm.io/)
+- [Vite](https://vite.dev/)
 - [PixiJS](https://www.pixijs.com/)
 - [ThreeJS](https://threejs.org/)
 - [GSAP](https://greensock.com/)
