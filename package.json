@@ -4,6 +4,7 @@
   "version": "0.1.1",
   "description": "Tips for implementing roleplaying on the web.",
   "license": "MIT",
+  "packageManager": "pnpm@12.21.0",
   "scripts": {
     "d": "vite",
     "build": "tsc -p . && vite build",
