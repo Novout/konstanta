@@ -1,4 +1,4 @@
-import { NewGame } from '-/game/newgame/create';
+import { LoadGame, NewGame, hasSave } from '-/game/newgame/create';
 import './menu.css';
 import pkg from '../../index.json';
 
@@ -50,7 +50,16 @@ export const MenuOptions = (unmounted) => {
   save.style.cursor = 'pointer';
   save.style.fontSize = '1.1rem';
   save.style.width = '15rem';
-  save.addEventListener('click', () => {});
+  if (!hasSave()) {
+    save.disabled = true;
+    save.style.opacity = '0.4';
+    save.style.cursor = 'not-allowed';
+  }
+  save.addEventListener('click', () => {
+    if (!hasSave()) return;
+    unmounted();
+    LoadGame();
+  });
 
   container.appendChild(title);
   container.appendChild(start);

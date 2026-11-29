@@ -43,7 +43,12 @@ export const PlayerLayerRender = (stage, resources) => {
   return [_player, player];
 };
 
-export const LoadPlayerLayerRender = (stage, resources, context) => {
+export const LoadPlayerLayerRender = (
+  stage,
+  resources,
+  context,
+  { keepPosition = false } = {}
+) => {
   const old_player = loadPlayer(context);
   const player_base = createPlayer(resources);
   const player = loadPlayer(context);
@@ -51,7 +56,10 @@ export const LoadPlayerLayerRender = (stage, resources, context) => {
   _player.id = player.id;
   _player.texture_actually = player.texture_actually;
 
-  if (context.chunkDirection === 'down') {
+  if (keepPosition) {
+    _player.x = old_player.x;
+    _player.y = old_player.y;
+  } else if (context.chunkDirection === 'down') {
     _player.x = old_player.x;
     _player.y = 10;
   } else if (context.chunkDirection === 'right') {
@@ -73,7 +81,12 @@ export const LoadPlayerLayerRender = (stage, resources, context) => {
   _player.temporaryHP = player.temporaryHP;
   _player.lucky = player.lucky;
   _player.CA = player.CA;
-  _player.inventory = player.inventory;
+  _player.inventory = {
+    ...player.inventory,
+    // Saves antigos não tinham a mochila. / Old saves had no backpack.
+    general: player.inventory?.general ?? [],
+    utils: player.inventory?.utils ?? { x: 0, y: 0 }
+  };
   _player.inventory.actually_item = generatePlayerItem(
     _player.inventory?.actually_item,
     resources
@@ -96,7 +109,15 @@ export const LoadPlayerLayerRender = (stage, resources, context) => {
   );
   _player.resources = player.resources;
   _player.conditionals = player.conditionals;
-  _player.action = player.action;
+  // Interfaces abertas no momento do save não voltam abertas.
+  // Interfaces open when saving do not come back open.
+  _player.action = {
+    ...player.action,
+    interactive_inventory: false,
+    interactive_inventory_hover: false,
+    interactive_ui: false,
+    interactive_item: false
+  };
   _player.combat_effects = player.effects;
   _player.skills = player.skills;
   _player.magics = player.magics;

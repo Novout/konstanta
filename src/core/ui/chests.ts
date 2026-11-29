@@ -9,6 +9,7 @@ import {
 import { getGenerateItem } from '@/generate/map/chest';
 import { setPlayerSprite } from '@/generate/items';
 import { OpacityContainerSwitch, OpacityContainerLeave } from '@/gsap/timeline';
+import { flushAutosave } from '@/serialize/autosave';
 
 export const CreateChestButton = (stage, player, item, resources, app) => {
   const main = KContainer(
@@ -202,7 +203,10 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
 };
 
 export const DeleteChestButton = (item, main) => {
+  // Baú aberto não volta no carregamento. / An opened chest does not come back on load.
+  item.active = false;
   item.visible = false;
   main.visible = false;
+  flushAutosave();
   //main.destroy(true);
 };

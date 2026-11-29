@@ -29,11 +29,13 @@ export const createMap = async (context) => {
 
   setApp(app);
 
+  // O controller precisa do canvas novo antes de ser reiniciado.
+  // The controller needs the new canvas before being reset.
+  setControllerContext(app.canvas);
+
   if (!isInitialMap(context)) {
     clearListener();
   }
-
-  setControllerContext(app.canvas);
 
   return [app, stage, renderer, container] as const;
 };

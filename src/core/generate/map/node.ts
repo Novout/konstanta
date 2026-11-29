@@ -27,6 +27,8 @@ export const createNodes = (options) => {
       const node: Record<string, any> = {};
       node.id = `name${x}${y}`;
       node.size = options.node_size;
+      node.width = options.node_size;
+      node.height = options.node_size;
       node.x = options.node_size * x;
       node.y = options.node_size * y;
       node.background = texture;

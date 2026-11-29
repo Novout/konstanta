@@ -1,10 +1,7 @@
 import { Sprite, Rectangle, cropTexture } from '@/pixi/alias';
 import type { MapSprite } from '@/types';
-import { generateAddons, generateItems } from '@/generate/forest';
-import { createNodes } from '@/generate/map/node';
 
-export const FirstLayerRender = (stage, resources, options) => {
-  const nodes = createNodes(options);
+export const FirstLayerRender = (stage, resources, nodes) => {
   const _nodes: MapSprite[] = [];
   nodes.forEach((node) => {
     const _node = new Sprite(resources[node.background].texture) as MapSprite;
@@ -24,10 +21,9 @@ export const FirstLayerRender = (stage, resources, options) => {
   return _nodes;
 };
 
-export const SecondLayerRender = (stage, resources, nodes, options) => {
-  const items = generateAddons(nodes, options);
+export const SecondLayerRender = (stage, resources, addons) => {
   const _items: MapSprite[] = [];
-  items.forEach((item) => {
+  addons.forEach((item) => {
     const _resource = resources[item.background];
     let _item: MapSprite;
 
@@ -36,6 +32,8 @@ export const SecondLayerRender = (stage, resources, nodes, options) => {
         cropTexture(_resource.texture, new Rectangle(0, 0, 16, 16))
       );
       _item.active = item.active;
+      // Baú já aberto não aparece. / An opened chest is not shown.
+      _item.visible = item.active !== false;
     } else if (item.background.includes('house')) {
       _item = new Sprite(_resource.texture);
       _item.anchor.set(0.5, 1);
@@ -56,8 +54,7 @@ export const SecondLayerRender = (stage, resources, nodes, options) => {
   return _items;
 };
 
-export const ThirdLayerRender = (stage, resources, nodes, options) => {
-  const items = generateItems(nodes, options);
+export const ThirdLayerRender = (stage, resources, items) => {
   const _items: MapSprite[] = [];
   items.forEach((item) => {
     const _resource = resources[item.background];

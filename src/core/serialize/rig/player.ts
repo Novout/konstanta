@@ -25,6 +25,7 @@ export const savePlayer = (player, context) => {
       second_weapon: player.inventory?.second_weapon?.base,
       activate: player.inventory?.activate?.base,
       artefact: player.inventory?.artefact?.base,
+      general: player.inventory?.general,
       utils: player.inventory?.utils
     },
     resources: player.resources,

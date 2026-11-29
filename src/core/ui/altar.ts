@@ -8,8 +8,10 @@ import {
   OpacityContainerLeave,
   OpacityContainerSwitch
 } from '@/gsap/timeline';
+import { flushAutosave } from '@/serialize/autosave';
 
 export const CreateAltarButton = (stage, player, item, resources) => {
+  const altar = item;
   const main = KContainer(
     stage,
     {
@@ -116,6 +118,9 @@ export const CreateAltarButton = (stage, player, item, resources) => {
 
         floating.pause();
         setPlayerSkill(item, player);
+        // Cada altar só pode ser usado uma vez. / Each altar can only be used once.
+        altar.active = false;
+        flushAutosave();
         OpacityContainerLeave(
           choice_skills,
           () => {
