@@ -23,11 +23,20 @@ export const CreateAltarButton = (stage, player, item, resources) => {
   const [container, button] = KInteractiveButton('Ativar Altar', main);
 
   button.on('click', () => {
-    button.visible = false;
+    const skills = getAltarChoices(player);
+
     button.eventMode = 'passive';
     button.cursor = 'auto';
 
-    const skills = getAltarChoices(player);
+    // Nenhuma árvore tem habilidade no nível atual do jogador.
+    // No tree has a skill at the player's current level.
+    if (!skills.length) {
+      button.text = 'Altar vazio';
+      button.pivot.x = button.width / 2;
+      return;
+    }
+
+    button.visible = false;
     const _skills = [];
     skills.forEach((item) => {
       const item_container = KGraphics(

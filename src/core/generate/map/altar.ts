@@ -3,56 +3,49 @@ import rage from '@/defines/skills/rage.json';
 import arcane from '@/defines/skills/arcane.json';
 import { getChancePercentage } from '@/utils/random';
 
-type Skill = (
-  | typeof resilience[number]
-  | typeof rage[number]
-  | typeof arcane[number]
+export type Skill = (
+  (typeof resilience)[number] | (typeof rage)[number] | (typeof arcane)[number]
 ) & { background?: number; x?: number };
 
-export const getAltarChoices = (player) => {
-  const _resilience = resilience.filter(
-    (item) => item.id_cont === player.skills.resilience
-  );
-  const _rage = rage.filter((item) => item.id_cont === player.skills.rage);
-  const _arcane = arcane.filter(
-    (item) => item.id_cont === player.skills.arcane
-  );
+const TREES = [
+  { id: 'resilience', skills: resilience, background: 0x2abe10 },
+  { id: 'rage', skills: rage, background: 0xbe1010 },
+  { id: 'arcane', skills: arcane, background: 0x10a1be }
+] as const;
 
-  const skillsAvailable: Skill[] = [..._resilience, ..._rage, ..._arcane];
+const CARD_SPACING = 266;
+
+const pickRandom = <T>(list: readonly T[]): T =>
+  list[Math.floor(Math.random() * list.length)];
+
+/**
+ * Sorteia uma habilidade de cada árvore que ainda tem opções no nível atual
+ * do jogador. Pode devolver menos de três (ou nenhuma) quando o jogador já
+ * passou do último nível de uma árvore.
+ *
+ * Picks one skill from each tree that still has options at the player's
+ * current level. May return fewer than three (or none) once the player has
+ * gone past the last level of a tree.
+ */
+export const getAltarChoices = (player): Skill[] => {
   const skills: Skill[] = [];
 
-  let _resilience_choice = false;
-  let _rage_choice = false;
-  let _arcane_choice = false;
+  TREES.forEach(({ id, skills: tree, background }) => {
+    const available: Skill[] = tree.filter(
+      (item) => item.id_cont === player.skills[id]
+    );
+    if (available.length) skills.push({ ...pickRandom(available), background });
+  });
 
-  if (!_resilience || !_rage || !_arcane || !skillsAvailable) return [];
-
-  while (!_resilience_choice || !_rage_choice || !_arcane_choice) {
-    const random = Math.floor(Math.random() * skillsAvailable.length);
-    const skill = skillsAvailable[random];
-
-    if (!skill) break;
-
-    if (skill.id === 'resilience' && !_resilience_choice) {
-      skill.background = 0x2abe10;
-      skills.push(skill);
-      _resilience_choice = true;
-    } else if (skill.id === 'rage' && !_rage_choice) {
-      skill.background = 0xbe1010;
-      skills.push(skill);
-      _rage_choice = true;
-    } else if (skill.id === 'arcane' && !_arcane_choice) {
-      skill.background = 0x10a1be;
-      skills.push(skill);
-      _arcane_choice = true;
-    }
+  // Embaralha a ordem das cartas. / Shuffles the order of the cards.
+  for (let i = skills.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [skills[i], skills[j]] = [skills[j], skills[i]];
   }
 
-  if (skills.length !== 3) return;
-
-  skills[0].x = -266;
-  skills[1].x = 0;
-  skills[2].x = 266;
+  skills.forEach((skill, index) => {
+    skill.x = (index - (skills.length - 1) / 2) * CARD_SPACING;
+  });
 
   return skills;
 };
