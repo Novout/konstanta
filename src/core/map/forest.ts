@@ -39,8 +39,22 @@ import * as Debugger from '@/debugger';
 import FOREST from '@/defines/loader/forest.json';
 import SKILLS from '@/defines/loader/skills.json';
 import ITEMS from '@/defines/loader/items.json';
+import ENEMIES from '@/defines/loader/enemies.json';
+import {
+  EnemyLayerRender,
+  RenderEnemies,
+  type EnemyView
+} from '@/render/enemies';
+import { FOOT_PADDING, createMapLayers, setDepth } from '@/render/depth';
+import { playerAttack, playerCenter, updateEnemy } from '@/enemy/enemy';
+import { getSelectedItem } from '@/inventory/hotbar';
+import { flushAutosave } from '@/serialize/autosave';
 
 let player, items, ui, addons, nodes, debug, area;
+let enemies: EnemyView[] = [];
+
+const PLAYER_HURT_TINT = 0xff5a5a;
+const PLAYER_HURT_MS = 150;
 
 /**
  * Como o jogador entra no mapa: jogo novo, troca de área ou save carregado.
@@ -57,26 +71,51 @@ export default async (context, options, entry: MapEntry = 'new') => {
   const map = generateForestMap(options, seed);
   applyInactive(map.addons, saved?.inactive.addons);
   applyInactive(map.items, saved?.inactive.items);
+  applyInactive(map.enemies, saved?.inactive.enemies);
+
+  const bounds = { min: 0, max: (options.size - 1) * options.node_size };
 
   const save = () => {
     saveAll({ player: player[0] }, context);
     saveMap(context, {
       seed,
-      inactive: { addons: getInactive(addons), items: getInactive(items) }
+      inactive: {
+        addons: getInactive(addons),
+        items: getInactive(items),
+        enemies: getInactive(enemies.map((view) => view.enemy))
+      }
     });
   };
 
   const setup = (resources: Resources) => {
-    nodes = FirstLayerRender(container, resources, map.nodes);
-    addons = SecondLayerRender(container, resources, map.addons);
+    // Chão embaixo; objetos, jogador e inimigos ordenados pelos pés; o que
+    // for criado depois no container (barras, botões) fica por cima.
+    // Ground below; objects, player and enemies sorted by feet; whatever is
+    // created later in the container (bars, buttons) stays on top.
+    const layers = createMapLayers(container);
+    nodes = FirstLayerRender(layers.ground, resources, map.nodes);
+    addons = SecondLayerRender(layers.objects, resources, map.addons);
     if (entry === 'new') {
-      player = PlayerLayerRender(container, resources);
+      player = PlayerLayerRender(layers.objects, resources);
     } else {
-      player = LoadPlayerLayerRender(container, resources, context, {
+      player = LoadPlayerLayerRender(layers.objects, resources, context, {
         keepPosition: entry === 'load'
       });
     }
-    items = ThirdLayerRender(container, resources, map.items);
+    items = ThirdLayerRender(layers.objects, resources, map.items);
+    enemies = EnemyLayerRender(
+      layers.objects,
+      resources,
+      map.enemies,
+      container
+    );
+    enemies.forEach(({ enemy }) =>
+      onHealth(enemy, 'death', () => {
+        // Derrotado não volta no carregamento. / Defeated does not come back on load.
+        enemy.active = false;
+        flushAutosave();
+      })
+    );
 
     Controller.reset();
 
@@ -118,6 +157,10 @@ export default async (context, options, entry: MapEntry = 'new') => {
     resetGameEnd();
     const defeat = () => endGame('defeat', { app, player: player[0], context });
     onHealth(player[0], 'death', defeat);
+    onHealth(player[0], 'damage', () => {
+      player[0].tint = PLAYER_HURT_TINT;
+      setTimeout(() => (player[0].tint = 0xffffff), PLAYER_HURT_MS);
+    });
 
     GameLoop(app, loop);
 
@@ -131,6 +174,23 @@ export default async (context, options, entry: MapEntry = 'new') => {
   const loop = (delta) => {
     PlayerKeyboardListener(delta, player[0], player[1], options);
     PlayerMouseListener(delta, player[0], player[1], options);
+
+    // Combate: o golpe do jogador acerta os inimigos e a IA deles responde.
+    // Combat: the player's swing hits enemies and their AI responds.
+    const elapsed = delta * (1000 / 60);
+    const living = enemies.map((view) => view.enemy);
+    playerAttack(
+      player[0],
+      living,
+      getSelectedItem(player[0].inventory),
+      bounds
+    );
+    const target = playerCenter(player[0]);
+    living.forEach((enemy) =>
+      updateEnemy(enemy, target, player[0], elapsed, bounds)
+    );
+    RenderEnemies(enemies);
+    setDepth(player[0], FOOT_PADDING.player);
 
     items.forEach((item) => {
       if (item.id.includes('altar') && item.active) {
@@ -171,6 +231,6 @@ export default async (context, options, entry: MapEntry = 'new') => {
   if (getResources()) {
     LoaderShared(setup);
   } else {
-    await LoaderCache([...FOREST, ...SKILLS, ...ITEMS], setup);
+    await LoaderCache([...FOREST, ...SKILLS, ...ITEMS, ...ENEMIES], setup);
   }
 };

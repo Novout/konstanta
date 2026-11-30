@@ -1,5 +1,6 @@
 import { Sprite, Rectangle, cropTexture } from '@/pixi/alias';
 import type { MapSprite } from '@/types';
+import { FOOT_PADDING, setDepth } from './depth';
 
 export const FirstLayerRender = (stage, resources, nodes) => {
   const _nodes: MapSprite[] = [];
@@ -47,6 +48,8 @@ export const SecondLayerRender = (stage, resources, addons) => {
     _item.id = item.id;
     _item.cwidth = item.cwidth;
     _item.cheight = item.cheight;
+    // Ordem de desenho pela base do objeto. / Draw order by the object's base.
+    setDepth(_item, FOOT_PADDING[item.background] ?? 0);
     _items.push(_item);
     stage.addChild(_item);
   });
@@ -77,6 +80,8 @@ export const ThirdLayerRender = (stage, resources, items) => {
     _item.id = item.id;
     _item.cwidth = item.cwidth;
     _item.cheight = item.cheight;
+    // Ordem de desenho pela base do objeto. / Draw order by the object's base.
+    setDepth(_item, FOOT_PADDING[item.background] ?? 0);
     _items.push(_item);
     stage.addChild(_item);
   });

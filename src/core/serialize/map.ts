@@ -14,6 +14,8 @@ export interface MapState {
   inactive: {
     addons: number[];
     items: number[];
+    /** Inimigos derrotados (saves antigos não têm). / Defeated enemies (old saves have none). */
+    enemies?: number[];
   };
 }
 
