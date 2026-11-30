@@ -91,10 +91,10 @@ describe('generate/map/altar', () => {
     });
 
     it('cria altares apenas no chão forest2 quando a chance passa', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0.9999);
+      vi.spyOn(Math, 'random').mockReturnValue(0.05); // sorteio 5 <= 10
       const nodes = [node('forest2'), node('forest1'), node('forest_rock')];
 
-      const altars = createAltars(nodes, FOREST, { altar_chance: 30 });
+      const altars = createAltars(nodes, FOREST, { altar_chance: 10 });
 
       expect(altars).toHaveLength(1);
       expect(altars[0]).toMatchObject({
@@ -111,10 +111,19 @@ describe('generate/map/altar', () => {
     });
 
     it('não cria altar quando a chance falha', () => {
-      vi.spyOn(Math, 'random').mockReturnValue(0);
+      vi.spyOn(Math, 'random').mockReturnValue(0.5); // sorteio 50 > 10
       expect(
-        createAltars([node('forest2')], FOREST, { altar_chance: 30 })
+        createAltars([node('forest2')], FOREST, { altar_chance: 10 })
       ).toEqual([]);
+    });
+
+    it('a chance é a porcentagem de chãos forest2 com altar', () => {
+      const nodes = Array.from({ length: 2000 }, () => node('forest2'));
+
+      const altars = createAltars(nodes, FOREST, { altar_chance: 10 });
+
+      expect(altars.length / nodes.length).toBeGreaterThan(0.07);
+      expect(altars.length / nodes.length).toBeLessThan(0.14);
     });
   });
 });

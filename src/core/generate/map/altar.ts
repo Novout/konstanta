@@ -1,7 +1,7 @@
 import resilience from '@/defines/skills/resilience.json';
 import rage from '@/defines/skills/rage.json';
 import arcane from '@/defines/skills/arcane.json';
-import { getChancePercentage } from '@/utils/random';
+import { getItemPercentage } from '@/utils/random';
 
 export type Skill = (
   (typeof resilience)[number] | (typeof rage)[number] | (typeof arcane)[number]
@@ -55,7 +55,9 @@ export const createAltars = (nodes, FOREST, options) => {
 
   nodes.forEach((node) => {
     if (node.background === FOREST[1][0]) {
-      if (getChancePercentage(options.altar_chance)) {
+      // `altar_chance` é a porcentagem de chãos forest2 que recebem altar.
+      // `altar_chance` is the percentage of forest2 tiles that get an altar.
+      if (getItemPercentage(options.altar_chance)) {
         node.parent_quantity++;
         const item: Record<string, any> = {};
         item.background = 'altar';
