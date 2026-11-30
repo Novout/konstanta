@@ -6,7 +6,7 @@
   "license": "MIT",
   "packageManager": "pnpm@12.21.0",
   "scripts": {
-    "d": "vite",
+    "dev": "vite",
     "build": "tsc -p . && vite build",
     "lint": "eslint . --fix && pretty-quick",
     "preview": "vite preview --outDir build",
