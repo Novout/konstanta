@@ -24,7 +24,11 @@ vi.mock('@/pixi/controller', () => ({
 const { PlayerKeyboardWatcher } = await import('./keyboard');
 
 const createPlayer = () => ({
-  action: { interactive_inventory: false },
+  magics: ['fireball', 'heal', 'arcane_nova'],
+  action: {
+    interactive_inventory: false,
+    magic: { magic_slot: 4, magic_slot_max: 4, selected: 0 }
+  },
   inventory: {
     hotbar: [{ title: 'Espada' }, null, { title: 'Escudo' }, null, null],
     selected: 0
@@ -59,6 +63,18 @@ describe('watcher/keyboard', () => {
     events.press('Digit1');
 
     expect(player.inventory.selected).toBe(0);
+  });
+
+  it('Q e E trocam a magia selecionada', () => {
+    const player = createPlayer();
+    PlayerKeyboardWatcher(player, {});
+
+    events.press('KeyE');
+    expect(player.action.magic.selected).toBe(1);
+
+    events.press('KeyQ');
+    events.press('KeyQ');
+    expect(player.action.magic.selected).toBe(2);
   });
 
   it('a tecla I abre e fecha o inventário', () => {

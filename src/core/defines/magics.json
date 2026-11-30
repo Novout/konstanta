@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fireball",
+    "title": "Bola de Fogo",
+    "description": "Projetil de 2d4",
+    "kind": "projectile",
+    "damage": { "roll": [2, 4], "bonus": 0 },
+    "speed": 14,
+    "range": 700,
+    "radius": 18,
+    "pierce": false,
+    "knockback": 1,
+    "color": 13910586,
+    "sprite": { "path": "skill3" }
+  },
+  {
+    "id": "ice_lance",
+    "title": "Lanca de Gelo",
+    "description": "Atravessa inimigos\n1d6 em cada um",
+    "kind": "projectile",
+    "damage": { "roll": [1, 6], "bonus": 0 },
+    "speed": 20,
+    "range": 900,
+    "radius": 12,
+    "pierce": true,
+    "knockback": 0,
+    "color": 1090750,
+    "sprite": { "path": "skill19" }
+  },
+  {
+    "id": "heal",
+    "title": "Cura",
+    "description": "Recupera 1d6 + 2 HP",
+    "kind": "heal",
+    "heal": { "roll": [1, 6], "bonus": 2 },
+    "color": 2801168,
+    "sprite": { "path": "skill16" }
+  },
+  {
+    "id": "arcane_nova",
+    "title": "Nova Arcana",
+    "description": "Explosao em volta\n1d4 e empurra",
+    "kind": "nova",
+    "damage": { "roll": [1, 4], "bonus": 0 },
+    "radius": 220,
+    "knockback": 4,
+    "color": 10181349,
+    "sprite": { "path": "skill5" }
+  }
+]

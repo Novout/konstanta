@@ -51,6 +51,8 @@ export interface MapLayers {
   ground: Container;
   /** Objetos, jogador e inimigos, ordenados pelos pés. / Objects, player and enemies, sorted by feet. */
   objects: Container;
+  /** Magias e efeitos, por cima dos objetos. / Spells and effects, above objects. */
+  effects: Container;
 }
 
 /**
@@ -68,6 +70,9 @@ export const createMapLayers = (container: Container): MapLayers => {
   objects.label = 'objects';
   objects.sortableChildren = true;
 
-  container.addChild(ground, objects);
-  return { ground, objects };
+  const effects = new Container();
+  effects.label = 'effects';
+
+  container.addChild(ground, objects, effects);
+  return { ground, objects, effects };
 };

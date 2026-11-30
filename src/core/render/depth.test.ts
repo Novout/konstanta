@@ -47,7 +47,7 @@ describe('render/depth', () => {
 
       const { ground, objects } = createMapLayers(container);
 
-      expect(container.children).toEqual([ground, objects]);
+      expect(container.children.slice(0, 2)).toEqual([ground, objects]);
       expect(ground.sortableChildren).toBe(false);
       expect(objects.sortableChildren).toBe(true);
     });

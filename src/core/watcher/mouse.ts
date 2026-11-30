@@ -1,4 +1,5 @@
 import { MouseEvents } from './events';
+import { BUTTON } from '@/pixi/controller';
 import { isInitialMap } from '@/utils/context';
 
 export const PlayerMouseWatcher = (app, player, context) => {
@@ -15,6 +16,15 @@ export const PlayerMouseWatcher = (app, player, context) => {
       mouseMoveX,
       mouseMoveY
     ) => {
+      // Botão direito: lança a magia selecionada na direção do mouse; o
+      // loop do jogo converte a posição da tela para o mundo.
+      // Right button: casts the selected spell toward the mouse; the game
+      // loop converts the screen position to the world.
+      if (buttonCode === BUTTON.RIGHT) {
+        player.action.magic.cast_target = { x: mouseX, y: mouseY };
+        return;
+      }
+
       mouseX >= app.renderer.screen.width / 2
         ? (player.action.position.x = 'right')
         : (player.action.position.x = 'left');

@@ -34,6 +34,13 @@ import { applyInactive, getInactive, loadMap, saveMap } from '@/serialize/map';
 import { generateForestMap } from '@/generate/forest';
 import { createSeed } from '@/utils/seed';
 import { isDead, onHealth, tickRegeneration } from '@/combat/health';
+import { castMagic, tickMagic, updateProjectiles } from '@/magic/magic';
+import {
+  RenderMagicEffects,
+  addCastEffect,
+  createMagicEffects,
+  type MagicEffects
+} from '@/render/magic';
 import { endGame, resetGameEnd } from '-/game/manager/outcome';
 import * as Debugger from '@/debugger';
 import FOREST from '@/defines/loader/forest.json';
@@ -52,6 +59,7 @@ import { flushAutosave } from '@/serialize/autosave';
 
 let player, items, ui, addons, nodes, debug, area;
 let enemies: EnemyView[] = [];
+let magicEffects: MagicEffects;
 
 const PLAYER_HURT_TINT = 0xff5a5a;
 const PLAYER_HURT_MS = 150;
@@ -103,6 +111,7 @@ export default async (context, options, entry: MapEntry = 'new') => {
       });
     }
     items = ThirdLayerRender(layers.objects, resources, map.items);
+    magicEffects = createMagicEffects(layers.effects);
     enemies = EnemyLayerRender(
       layers.objects,
       resources,
@@ -198,6 +207,28 @@ export default async (context, options, entry: MapEntry = 'new') => {
       player[0].combat_effects.regeneration ?? 0,
       elapsed
     );
+
+    // Magias: recarga dos slots, lançamento (botão direito) e projéteis.
+    // Spells: slot recharge, casting (right button) and projectiles.
+    tickMagic(player[0], elapsed);
+    const castTarget = player[0].action.magic.cast_target;
+    if (castTarget) {
+      player[0].action.magic.cast_target = undefined;
+      const cast = castMagic(
+        player[0],
+        container.toLocal(castTarget),
+        living,
+        bounds
+      );
+      if (cast) addCastEffect(magicEffects, cast, player[0]);
+    }
+    updateProjectiles(
+      magicEffects.projectiles.map(({ projectile }) => projectile),
+      living,
+      elapsed,
+      bounds
+    );
+    RenderMagicEffects(magicEffects, playerCenter(player[0]));
 
     items.forEach((item) => {
       if (item.id.includes('altar') && item.active) {

@@ -73,7 +73,8 @@
       "magic_hit": false,
       "magic_velocity": 30,
       "magic_slot_max": 4,
-      "magic_slot": 4
+      "magic_slot": 4,
+      "selected": 0
     }
   },
   "effects": {

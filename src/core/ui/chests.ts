@@ -3,10 +3,12 @@ import {
   KText,
   KContainer,
   KGraphics,
+  KSprite,
   KTileset,
   KInteractiveButton
 } from './material';
-import { getGenerateItem } from '@/generate/map/chest';
+import { getChestReward } from '@/generate/map/chest';
+import { learnMagic } from '@/magic/magic';
 import { addToHotbar, selectSlot } from '@/inventory/hotbar';
 import { OpacityContainerSwitch, OpacityContainerLeave } from '@/gsap/timeline';
 import { flushAutosave } from '@/serialize/autosave';
@@ -25,7 +27,24 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
   const [container, button] = KInteractiveButton('Ativar Bau', main);
 
   button.on('click', () => {
-    const _item = getGenerateItem(player);
+    // O baú pode ter um item ou uma magia nova.
+    // The chest may hold an item or a new spell.
+    const reward = getChestReward(player);
+
+    // Nada para oferecer: avisa e não abre a carta.
+    // Nothing to offer: tells the player and does not open the card.
+    if (reward.kind === 'empty') {
+      button.text = 'Bau vazio';
+      button.pivot.x = button.width / 2;
+      button.eventMode = 'passive';
+      button.cursor = 'auto';
+      return;
+    }
+
+    const _item = reward.kind === 'item' ? reward.item : null;
+    const _magic = reward.kind === 'magic' ? reward.magic : null;
+    const color = _magic ? _magic.color : _item.colorBackground;
+    const title = _magic ? _magic.title : _item.title;
 
     const item_container = KGraphics(
       main,
@@ -41,13 +60,13 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
     );
 
     const item_container_center = KGraphics(item_container, {
-      fill: _item.colorBackground,
+      fill: color,
       rectangle: [0, 0, 256, app.renderer.screen.height / 2],
-      filters: [InterfaceGlow(_item.colorBackground)]
+      filters: [InterfaceGlow(color)]
     });
 
     const item_container_title = KText(
-      _item.title,
+      title,
       item_container_center,
       {
         fontFamily: 'KitchenSink',
@@ -62,24 +81,34 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
       }
     );
 
-    const item_container_sprite = KTileset(
-      item_container_center,
-      _item,
-      resources,
-      {
-        width: app.renderer.screen.height / 10,
-        height: app.renderer.screen.height / 10
-      },
-      {
-        x: item_container_center.width / 2,
-        y: item_container_center.height / 2
-      },
-      _item.sprite.path_emitter
-    );
+    const icon_size = app.renderer.screen.height / 10;
+    const icon_position = {
+      x: item_container_center.width / 2,
+      y: item_container_center.height / 2
+    };
+    const item_container_sprite = _magic
+      ? KSprite(
+          item_container_center,
+          resources,
+          _magic.sprite.path,
+          { width: icon_size, height: icon_size, center: true },
+          icon_position
+        )
+      : KTileset(
+          item_container_center,
+          _item,
+          resources,
+          { width: icon_size, height: icon_size },
+          icon_position,
+          _item.sprite.path_emitter
+        );
 
     let _description;
     let _type;
-    if (_item.type === 'weapon') {
+    if (_magic) {
+      _type = 'Magia';
+      _description = _magic.description;
+    } else if (_item.type === 'weapon') {
       if (_item.type_tags.includes('melee')) _type = 'Arma Corpo-A-Corpo';
       else if (_item.type_tags.includes('distance'))
         _type = 'Arma de Longa Distância';
@@ -119,7 +148,7 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
     }
 
     const item_container_pick = KText(
-      'Pegar Item',
+      _magic ? 'Aprender Magia' : 'Pegar Item',
       item_container_center,
       {
         fontFamily: 'KitchenSink',
@@ -151,9 +180,13 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
       // barra cheia, vai para a mochila.
       // Goes to the first empty bar slot and becomes selected; with a full
       // bar, it goes to the backpack.
-      const slot = addToHotbar(player.inventory, _item);
-      if (slot === -1) player.inventory.general.push(_item);
-      else selectSlot(player.inventory, slot);
+      if (_magic) {
+        learnMagic(player, _magic.id);
+      } else {
+        const slot = addToHotbar(player.inventory, _item);
+        if (slot === -1) player.inventory.general.push(_item);
+        else selectSlot(player.inventory, slot);
+      }
 
       OpacityContainerLeave(
         item_container,
@@ -167,7 +200,7 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
     });
 
     const item_container_discart = KText(
-      'Recusar Item',
+      _magic ? 'Recusar Magia' : 'Recusar Item',
       item_container_center,
       {
         fontFamily: 'KitchenSink',

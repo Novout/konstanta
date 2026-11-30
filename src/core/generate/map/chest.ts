@@ -1,6 +1,7 @@
 import ITEMS from '@/defines/items.json';
 import type { ItemData } from '@/types';
 import * as Debugger from '@/debugger';
+import { unknownMagics, type Magic } from '@/magic/magic';
 
 const RARITY_COLORS: Record<string, number> = {
   common: 0xc6c6c6,
@@ -25,8 +26,22 @@ const pickLevel = (levels: number[], target: number) => {
   return below.length ? Math.max(...below) : Math.min(...levels);
 };
 
+/**
+ * Itens que podem sair de baús: nem o item desconhecido nem o item inicial
+ * (a espada com que o jogador começa).
+ *
+ * Items that can come out of chests: neither the unknown item nor the initial
+ * item (the sword the player starts with).
+ */
+export const getChestItems = () =>
+  ITEMS.filter(
+    (item) =>
+      !item.type_tags.includes('unknown') &&
+      !item.effects_tags?.includes('initial')
+  );
+
 export const getGenerateItem = (player): ItemData => {
-  const available = ITEMS.filter((item) => !item.type_tags.includes('unknown'));
+  const available = getChestItems();
   if (!available.length) Debugger.ThrowError('Item not exists in generate.');
 
   const level = pickLevel(
@@ -45,4 +60,42 @@ export const getGenerateItem = (player): ItemData => {
     Debugger.ThrowError('Item rarity not exists in generate.');
 
   return _item;
+};
+
+/**
+ * Chance (%) de um baú ter uma magia que o jogador ainda não conhece.
+ *
+ * Chance (%) of a chest holding a spell the player does not know yet.
+ */
+export const CHEST_MAGIC_CHANCE = 35;
+
+export type ChestReward =
+  | { kind: 'item'; item: ItemData }
+  | { kind: 'magic'; magic: Magic }
+  | { kind: 'empty' };
+
+/**
+ * Conteúdo do baú: às vezes uma magia nova, senão um item. Sem itens para
+ * sortear, oferece uma magia; sem magias novas também, o baú está vazio.
+ *
+ * Chest contents: sometimes a new spell, otherwise an item. With no items to
+ * draw, it offers a spell; with no new spells either, the chest is empty.
+ */
+export const getChestReward = (player): ChestReward => {
+  const magics = unknownMagics(player);
+  const hasItems = getChestItems().length > 0;
+
+  if (
+    magics.length &&
+    (!hasItems || Math.random() * 100 < CHEST_MAGIC_CHANCE)
+  ) {
+    return {
+      kind: 'magic',
+      magic: magics[Math.floor(Math.random() * magics.length)]
+    };
+  }
+
+  if (hasItems) return { kind: 'item', item: getGenerateItem(player) };
+
+  return { kind: 'empty' };
 };

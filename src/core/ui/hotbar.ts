@@ -10,14 +10,14 @@ import { getApp } from '@/pixi/context';
 import { HOTBAR_SIZE, getSelectedItem } from '@/inventory/hotbar';
 import type { HotbarSlot } from '@/inventory/hotbar';
 
-const SLOT_SIZE = 64;
+export const SLOT_SIZE = 64;
 const SLOT_GAP = 8;
 const ITEM_SIZE = 48;
-const BOTTOM_MARGIN = 24;
+export const BOTTOM_MARGIN = 24;
 const NAME_VISIBLE_MS = 1500;
 const ACCENT = 0x66bd99;
 
-const BAR_WIDTH = HOTBAR_SIZE * SLOT_SIZE + (HOTBAR_SIZE - 1) * SLOT_GAP;
+export const BAR_WIDTH = HOTBAR_SIZE * SLOT_SIZE + (HOTBAR_SIZE - 1) * SLOT_GAP;
 
 interface HotbarSlotView extends Container {
   frame: Graphics;
