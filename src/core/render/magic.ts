@@ -52,6 +52,39 @@ const drawBurst = (view: Graphics, radius: number, color: number) =>
  *
  * Shows a cast spell's effect and returns its projectile, if any.
  */
+/** Flecha: haste de madeira, ponta de ferro e penas. / Arrow: wooden shaft, iron tip and feathers. */
+const arrowGraphic = () =>
+  new Graphics()
+    .moveTo(-22, 0)
+    .lineTo(14, 0)
+    .stroke({ width: 3, color: 0x8a5a2b })
+    .poly([14, -5, 24, 0, 14, 5])
+    .fill({ color: 0xcfd6dc })
+    .poly([-22, 0, -28, -5, -18, 0, -28, 5])
+    .fill({ color: 0xf2efe6 });
+
+const isArrow = (projectile: Projectile) =>
+  (projectile.magic as { shape?: string }).shape === 'arrow';
+
+/**
+ * Mostra um projétil (flecha ou magia) e passa a acompanhá-lo.
+ *
+ * Shows a projectile (arrow or spell) and starts tracking it.
+ */
+export const addProjectileEffect = (
+  effects: MagicEffects,
+  projectile: Projectile
+) => {
+  const view = isArrow(projectile)
+    ? arrowGraphic()
+    : projectileGraphic(projectile.magic.radius, projectile.magic.color);
+  view.position.set(projectile.x, projectile.y);
+  view.rotation = Math.atan2(projectile.dy, projectile.dx);
+  effects.layer.addChild(view);
+  effects.projectiles.push({ projectile, view });
+  return projectile;
+};
+
 export const addCastEffect = (
   effects: MagicEffects,
   cast: CastResult,
@@ -60,13 +93,7 @@ export const addCastEffect = (
 ) => {
   const { magic } = cast;
 
-  if (cast.projectile) {
-    const view = projectileGraphic(magic.radius, magic.color);
-    view.position.set(cast.projectile.x, cast.projectile.y);
-    effects.layer.addChild(view);
-    effects.projectiles.push({ projectile: cast.projectile, view });
-    return cast.projectile;
-  }
+  if (cast.projectile) return addProjectileEffect(effects, cast.projectile);
 
   const view = new Graphics();
   view.position.set(cast.origin.x, cast.origin.y);
@@ -97,7 +124,9 @@ export const RenderMagicEffects = (
       return false;
     }
     view.position.set(projectile.x, projectile.y);
-    view.rotation += 0.3;
+    // Magias giram; flechas apontam para onde voam.
+    // Spells spin; arrows point where they fly.
+    if (!isArrow(projectile)) view.rotation += 0.3;
     return true;
   });
 

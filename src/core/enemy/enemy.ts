@@ -274,15 +274,26 @@ export const playerSwingDamage = (player, roll: DamageRoll) => {
 export const playerAttack = (
   player,
   enemies: Enemy[],
-  weapon: { effects?: { damage?: DamageRoll } } | null,
+  weapon: {
+    type_tags?: string[];
+    effects?: { damage?: DamageRoll; reach?: number; knockback?: number };
+  } | null,
   bounds?: Bounds
 ) => {
   const roll = weapon?.effects?.damage;
-  if (!player.action.attack_hit || !roll) return [];
+  // Armas à distância disparam flechas em vez de golpear.
+  // Ranged weapons shoot arrows instead of swinging.
+  const ranged = weapon?.type_tags?.includes('distance');
+  if (!player.action.attack_hit || !roll || ranged) return [];
 
   const origin = playerCenter(player);
   const facing = player.action.position.x === 'left' ? -1 : 1;
-  const reach = PLAYER_REACH + (player.combat_effects?.reach ?? 0);
+  const reach =
+    PLAYER_REACH +
+    (player.combat_effects?.reach ?? 0) +
+    (weapon.effects.reach ?? 0);
+  const knockback =
+    (player.combat_effects?.knockback ?? 0) + (weapon.effects.knockback ?? 0);
 
   return enemies
     .filter((enemy) => enemy.active && !isDead(enemy))
@@ -296,13 +307,7 @@ export const playerAttack = (
       return {
         enemy,
         critical,
-        ...hitEnemy(
-          enemy,
-          amount,
-          origin,
-          player.combat_effects?.knockback ?? 0,
-          bounds
-        )
+        ...hitEnemy(enemy, amount, origin, knockback, bounds)
       };
     });
 };

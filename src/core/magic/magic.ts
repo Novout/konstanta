@@ -41,6 +41,8 @@ export interface Projectile {
   traveled: number;
   hit: Set<Enemy>;
   done: boolean;
+  /** Dano já rolado (flechas); sem ele, rola o dano da magia. / Pre-rolled damage (arrows); without it, the spell's damage is rolled. */
+  amount?: number;
 }
 
 export interface CastResult {
@@ -260,7 +262,7 @@ export const updateProjectiles = (
         enemy,
         ...hitEnemy(
           enemy,
-          rollDamage(magic.damage),
+          projectile.amount ?? rollDamage(magic.damage),
           { x: projectile.x - projectile.dx, y: projectile.y - projectile.dy },
           magic.knockback,
           bounds

@@ -38,5 +38,353 @@
       "size": [32, 32],
       "positional": [5, 1]
     }
+  },
+  {
+    "id": "item",
+    "id_cont": "1",
+    "title": "Espada de Aco",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["simple", "melee"],
+    "effects": {
+      "damage": {
+        "roll": [1, 6],
+        "bonus": 0
+      }
+    },
+    "effects_tags": [],
+    "rarity": "common",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [2, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "1",
+    "title": "Adaga Rubra",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["simple", "melee", "light"],
+    "effects": {
+      "damage": {
+        "roll": [1, 4],
+        "bonus": 0
+      },
+      "speed": 3
+    },
+    "effects_tags": [],
+    "rarity": "common",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [7, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "1",
+    "title": "Clava Cravejada",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["simple", "melee"],
+    "effects": {
+      "damage": {
+        "roll": [1, 6],
+        "bonus": 0
+      },
+      "knockback": 1
+    },
+    "effects_tags": [],
+    "rarity": "common",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [13, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "1",
+    "title": "Estilingue",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["simple", "distance"],
+    "effects": {
+      "damage": {
+        "roll": [1, 4],
+        "bonus": 0
+      },
+      "speed": 2,
+      "projectile": {
+        "speed": 16,
+        "range": 520
+      }
+    },
+    "effects_tags": [],
+    "rarity": "common",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [5, 6]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "2",
+    "title": "Sabre",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "melee", "light"],
+    "effects": {
+      "damage": {
+        "roll": [1, 6],
+        "bonus": 1
+      },
+      "speed": 2
+    },
+    "effects_tags": [],
+    "rarity": "uncommon",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [5, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "2",
+    "title": "Arco Curto",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "distance"],
+    "effects": {
+      "damage": {
+        "roll": [1, 6],
+        "bonus": 0
+      },
+      "projectile": {
+        "speed": 18,
+        "range": 700
+      }
+    },
+    "effects_tags": [],
+    "rarity": "uncommon",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [3, 6]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "2",
+    "title": "Machado de Guerra",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "melee", "heavy"],
+    "effects": {
+      "damage": {
+        "roll": [1, 8],
+        "bonus": 0
+      },
+      "speed": -2,
+      "knockback": 1
+    },
+    "effects_tags": [],
+    "rarity": "uncommon",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [10, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "2",
+    "title": "Tridente",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "melee"],
+    "effects": {
+      "damage": {
+        "roll": [1, 8],
+        "bonus": 0
+      },
+      "reach": 50
+    },
+    "effects_tags": [],
+    "rarity": "uncommon",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [8, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "3",
+    "title": "Espada Longa",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "melee"],
+    "effects": {
+      "damage": {
+        "roll": [1, 10],
+        "bonus": 0
+      }
+    },
+    "effects_tags": [],
+    "rarity": "epic",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [4, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "3",
+    "title": "Besta",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "distance", "heavy"],
+    "effects": {
+      "damage": {
+        "roll": [1, 10],
+        "bonus": 1
+      },
+      "speed": -3,
+      "projectile": {
+        "speed": 26,
+        "range": 850
+      }
+    },
+    "effects_tags": [],
+    "rarity": "epic",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [4, 6]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "3",
+    "title": "Mangual",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "melee"],
+    "effects": {
+      "damage": {
+        "roll": [2, 4],
+        "bonus": 0
+      },
+      "knockback": 2
+    },
+    "effects_tags": [],
+    "rarity": "epic",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [12, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "3",
+    "title": "Marreta",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "melee", "heavy"],
+    "effects": {
+      "damage": {
+        "roll": [2, 6],
+        "bonus": 0
+      },
+      "speed": -4,
+      "knockback": 3
+    },
+    "effects_tags": [],
+    "rarity": "epic",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [4, 10]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "4",
+    "title": "Machado Duplo",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "melee", "heavy"],
+    "effects": {
+      "damage": {
+        "roll": [2, 8],
+        "bonus": 0
+      },
+      "speed": -3,
+      "knockback": 2
+    },
+    "effects_tags": [],
+    "rarity": "legendary",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [11, 5]
+    }
+  },
+  {
+    "id": "item",
+    "id_cont": "4",
+    "title": "Lamina Encantada",
+    "type": "weapon",
+    "type_inventory": "primary_weapon",
+    "type_tags": ["martial", "melee"],
+    "effects": {
+      "damage": {
+        "roll": [2, 6],
+        "bonus": 2
+      },
+      "speed": 2
+    },
+    "effects_tags": [],
+    "rarity": "legendary",
+    "sprite": {
+      "path_emitter": "item_transparency",
+      "path_inventory": "item_inventory",
+      "path_main": "item_inventory_main",
+      "size": [32, 32],
+      "positional": [6, 5]
+    }
   }
 ]

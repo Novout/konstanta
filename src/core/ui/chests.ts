@@ -9,9 +9,22 @@ import {
 } from './material';
 import { getChestReward } from '@/generate/map/chest';
 import { learnMagic } from '@/magic/magic';
+import { isRanged, weaponTraits } from '@/inventory/weapon';
 import { addToHotbar, selectSlot } from '@/inventory/hotbar';
 import { OpacityContainerSwitch, OpacityContainerLeave } from '@/gsap/timeline';
 import { flushAutosave } from '@/serialize/autosave';
+
+/**
+ * Dano da arma ("1d8 + 1") e, na linha de baixo, as características dela.
+ *
+ * Weapon damage ("1d8 + 1") and, on the line below, its traits.
+ */
+export const weaponDescription = (item) => {
+  const { roll, bonus = 0 } = item.effects.damage;
+  const damage = `${roll[0]}d${roll[1]}${bonus ? ` + ${bonus}` : ''}`;
+  const traits = weaponTraits(item);
+  return [damage, ...traits].join('\n');
+};
 
 export const CreateChestButton = (stage, player, item, resources, app) => {
   const main = KContainer(
@@ -109,10 +122,8 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
       _type = 'Magia';
       _description = _magic.description;
     } else if (_item.type === 'weapon') {
-      if (_item.type_tags.includes('melee')) _type = 'Arma Corpo-A-Corpo';
-      else if (_item.type_tags.includes('distance'))
-        _type = 'Arma de Longa Distância';
-      _description = `${_item.effects.damage.roll[0]}d${_item.effects.damage.roll[1]} + ${_item.effects.damage.bonus}`;
+      _type = isRanged(_item) ? 'Arma a Distancia' : 'Arma Corpo-A-Corpo';
+      _description = weaponDescription(_item);
     }
 
     if (_description) {
@@ -126,7 +137,7 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
         {
           positional: {
             x: item_container_center.width / 2,
-            y: item_container_center.height / 3 - 25
+            y: item_container_center.height / 3 - 45
           }
         }
       );
@@ -136,15 +147,22 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
         item_container_center,
         {
           fontFamily: 'KitchenSink',
-          fontSize: 18
+          fontSize: 16
         },
         {
           positional: {
             x: item_container_center.width / 2,
-            y: item_container_center.height / 3
+            y: item_container_center.height / 3 - 5
           }
         }
       );
+      // Logo abaixo do tipo, cresça a descrição quantas linhas tiver.
+      // Right below the type, however many lines the description has.
+      item_container_description.y =
+        item_container_type.y +
+        item_container_type.height / 2 +
+        6 +
+        item_container_description.height / 2;
     }
 
     const item_container_pick = KText(

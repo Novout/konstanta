@@ -35,9 +35,11 @@ import { generateForestMap } from '@/generate/forest';
 import { createSeed } from '@/utils/seed';
 import { isDead, onHealth, tickRegeneration } from '@/combat/health';
 import { castMagic, tickMagic, updateProjectiles } from '@/magic/magic';
+import { createArrow, isRanged } from '@/inventory/weapon';
 import {
   RenderMagicEffects,
   addCastEffect,
+  addProjectileEffect,
   createMagicEffects,
   type MagicEffects
 } from '@/render/magic';
@@ -188,12 +190,19 @@ export default async (context, options, entry: MapEntry = 'new') => {
     // Combat: the player's swing hits enemies and their AI responds.
     const elapsed = delta * (1000 / 60);
     const living = enemies.map((view) => view.enemy);
-    playerAttack(
-      player[0],
-      living,
-      getSelectedItem(player[0].inventory),
-      bounds
-    );
+    const weapon = getSelectedItem(player[0].inventory);
+    playerAttack(player[0], living, weapon, bounds);
+
+    // Arco, besta e estilingue: cada impacto do combo dispara uma flecha na
+    // direção do mouse. / Bow, crossbow and slingshot: each combo impact
+    // shoots an arrow toward the mouse.
+    if (player[0].action.attack_hit && isRanged(weapon)) {
+      const aim = container.toLocal({
+        x: Controller.Mouse.getPosLocalX(),
+        y: Controller.Mouse.getPosLocalY()
+      });
+      addProjectileEffect(magicEffects, createArrow(player[0], weapon, aim));
+    }
     const target = playerCenter(player[0]);
     living.forEach((enemy) =>
       updateEnemy(enemy, target, player[0], elapsed, bounds)
