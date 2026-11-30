@@ -78,6 +78,10 @@
   },
   "effects": {
     "knockback": 2,
+    "damage_bonus": 0,
+    "critical": 0,
+    "reach": 0,
+    "regeneration": 0,
     "damage": {
       "poisoning": 0,
       "bleeding": 0,

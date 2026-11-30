@@ -12,5 +12,71 @@
       "HP": 4
     },
     "effect_tags": ["hp", "max_hp"]
+  },
+  {
+    "id": "resilience",
+    "id_cont": 1,
+    "title": "Pele de\nCasca",
+    "sprite": {
+      "path": "skill35"
+    },
+    "description": "-1 de Dano\nRecebido",
+    "effect": {
+      "armor": 1
+    },
+    "effect_tags": ["armor"]
+  },
+  {
+    "id": "resilience",
+    "id_cont": 2,
+    "title": "Raizes\nProfundas",
+    "sprite": {
+      "path": "skill38"
+    },
+    "description": "Regenera 1 HP\na cada 5s",
+    "effect": {
+      "regeneration": 1
+    },
+    "effect_tags": ["regeneration"]
+  },
+  {
+    "id": "resilience",
+    "id_cont": 2,
+    "title": "Coracao de\nCarvalho",
+    "sprite": {
+      "path": "skill11"
+    },
+    "description": "+6 de HP Maximo",
+    "effect": {
+      "maxHP": 6,
+      "HP": 6
+    },
+    "effect_tags": ["maxHP", "HP"]
+  },
+  {
+    "id": "resilience",
+    "id_cont": 3,
+    "title": "Casco de\nPedra",
+    "sprite": {
+      "path": "skill37"
+    },
+    "description": "-2 de Dano\nRecebido",
+    "effect": {
+      "armor": 2
+    },
+    "effect_tags": ["armor"]
+  },
+  {
+    "id": "resilience",
+    "id_cont": 3,
+    "title": "Seiva\nVital",
+    "sprite": {
+      "path": "skill10"
+    },
+    "description": "Regenera 2 HP\na cada 5s",
+    "effect": {
+      "regeneration": 2
+    },
+    "effect_tags": ["regeneration"]
   }
 ]

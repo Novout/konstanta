@@ -14,5 +14,70 @@
     "effect_bonus": {
       "multi": ["knockback"]
     }
+  },
+  {
+    "id": "rage",
+    "id_cont": 1,
+    "title": "Lamina\nAfiada",
+    "sprite": {
+      "path": "skill17"
+    },
+    "description": "+1 de Dano\nnos Ataques",
+    "effect": {
+      "damage_bonus": 1
+    },
+    "effect_tags": ["damage_bonus"]
+  },
+  {
+    "id": "rage",
+    "id_cont": 2,
+    "title": "Golpe\nCerteiro",
+    "sprite": {
+      "path": "skill44"
+    },
+    "description": "15% de Chance\nde Critico",
+    "effect": {
+      "critical": 15
+    },
+    "effect_tags": ["critical"]
+  },
+  {
+    "id": "rage",
+    "id_cont": 2,
+    "title": "Furia\nCega",
+    "sprite": {
+      "path": "skill18"
+    },
+    "description": "Ataques mais\nRapidos",
+    "effect": {
+      "attack_speed": 3
+    },
+    "effect_tags": ["attack_speed"]
+  },
+  {
+    "id": "rage",
+    "id_cont": 3,
+    "title": "Sede de\nSangue",
+    "sprite": {
+      "path": "skill40"
+    },
+    "description": "+2 de Dano\nnos Ataques",
+    "effect": {
+      "damage_bonus": 2
+    },
+    "effect_tags": ["damage_bonus"]
+  },
+  {
+    "id": "rage",
+    "id_cont": 3,
+    "title": "Execucao",
+    "sprite": {
+      "path": "skill13"
+    },
+    "description": "25% de Chance\nde Critico",
+    "effect": {
+      "critical": 25
+    },
+    "effect_tags": ["critical"]
   }
 ]

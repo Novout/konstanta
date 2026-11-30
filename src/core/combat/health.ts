@@ -114,3 +114,42 @@ export const heal = (entity: Health, amount: number) => {
 export const addTemporaryHP = (entity: Health, amount: number) => {
   entity.temporaryHP = Math.max(entity.temporaryHP, amount);
 };
+
+/**
+ * De quanto em quanto tempo a regeneração cura.
+ *
+ * How often regeneration heals.
+ */
+export const REGENERATION_INTERVAL = 5000;
+
+const regenerationTimers = new WeakMap<Health, number>();
+
+/**
+ * Regeneração: cura `amount` a cada intervalo de tempo passado. Chamado a
+ * cada quadro com o tempo decorrido; devolve quanto curou.
+ *
+ * Regeneration: heals `amount` every elapsed interval. Called every frame with
+ * the elapsed time; returns how much it healed.
+ */
+export const tickRegeneration = (
+  entity: Health,
+  amount: number,
+  elapsed: number,
+  interval = REGENERATION_INTERVAL
+) => {
+  if (amount <= 0 || isDead(entity)) {
+    regenerationTimers.delete(entity);
+    return 0;
+  }
+
+  let timer = (regenerationTimers.get(entity) ?? 0) + elapsed;
+  let healed = 0;
+
+  while (timer >= interval) {
+    timer -= interval;
+    healed += heal(entity, amount);
+  }
+
+  regenerationTimers.set(entity, timer);
+  return healed;
+};

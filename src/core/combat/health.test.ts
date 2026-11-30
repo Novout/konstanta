@@ -154,3 +154,31 @@ describe('combat/health', () => {
     });
   });
 });
+
+describe('combat/health tickRegeneration', () => {
+  it('cura a cada intervalo, acumulando o tempo entre quadros', async () => {
+    const { tickRegeneration, REGENERATION_INTERVAL } =
+      await import('./health');
+    const entity = createHealth(10);
+    damage(entity, 6);
+
+    expect(tickRegeneration(entity, 2, REGENERATION_INTERVAL - 1)).toBe(0);
+    expect(tickRegeneration(entity, 2, 1)).toBe(2);
+    expect(entity.HP).toBe(6);
+
+    expect(tickRegeneration(entity, 2, REGENERATION_INTERVAL * 2)).toBe(4);
+    expect(entity.HP).toBe(10);
+  });
+
+  it('não regenera sem bônus nem depois de derrotado', async () => {
+    const { tickRegeneration } = await import('./health');
+    const entity = createHealth(10);
+    damage(entity, 4);
+
+    expect(tickRegeneration(entity, 0, 60_000)).toBe(0);
+
+    damage(entity, 99);
+    expect(tickRegeneration(entity, 3, 60_000)).toBe(0);
+    expect(entity.HP).toBe(0);
+  });
+});

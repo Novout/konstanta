@@ -53,12 +53,12 @@ describe('generate/map/altar', () => {
           .sort((a, b) => a - b);
 
       expect(xs(playerWithSkills())).toEqual([-266, 0, 266]);
-      expect(xs(playerWithSkills(2))).toEqual([-133, 133]);
-      expect(xs(playerWithSkills(2, 2))).toEqual([0]);
+      expect(xs(playerWithSkills(4))).toEqual([-133, 133]);
+      expect(xs(playerWithSkills(4, 4))).toEqual([0]);
     });
 
     it('não oferece árvores que já passaram do último nível', () => {
-      const skills = getAltarChoices(playerWithSkills(2, 1, 1));
+      const skills = getAltarChoices(playerWithSkills(4, 1, 1));
 
       expect(skills.map((skill) => skill.id).sort()).toEqual([
         'arcane',
@@ -67,7 +67,27 @@ describe('generate/map/altar', () => {
     });
 
     it('devolve lista vazia (sem travar) quando não há mais habilidades', () => {
-      expect(getAltarChoices(playerWithSkills(2, 2, 2))).toEqual([]);
+      expect(getAltarChoices(playerWithSkills(4, 4, 4))).toEqual([]);
+    });
+
+    it('oferece a habilidade do nível atual de cada árvore', () => {
+      const skills = getAltarChoices(playerWithSkills(2, 3, 1));
+      const level = (id) => skills.find((skill) => skill.id === id)?.id_cont;
+
+      expect(level('resilience')).toBe(2);
+      expect(level('rage')).toBe(3);
+      expect(level('arcane')).toBe(1);
+    });
+
+    it('sorteia entre as opções do mesmo nível', () => {
+      const titles = new Set(
+        Array.from(
+          { length: 60 },
+          () => getAltarChoices(playerWithSkills(2, 4, 4))[0].title
+        )
+      );
+
+      expect(titles.size).toBe(2);
     });
 
     it('não altera os dados originais das habilidades', () => {

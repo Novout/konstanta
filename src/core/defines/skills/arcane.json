@@ -12,5 +12,71 @@
       "magic_slot": 1
     },
     "effect_tags": ["magic", "magic_slot"]
+  },
+  {
+    "id": "arcane",
+    "id_cont": 1,
+    "title": "Passos\nLeves",
+    "sprite": {
+      "path": "skill23"
+    },
+    "description": "Anda mais\nRapido",
+    "effect": {
+      "speed": 0.5
+    },
+    "effect_tags": ["speed"]
+  },
+  {
+    "id": "arcane",
+    "id_cont": 2,
+    "title": "Lamina\nEterea",
+    "sprite": {
+      "path": "skill45"
+    },
+    "description": "Golpes com\nMaior Alcance",
+    "effect": {
+      "reach": 40
+    },
+    "effect_tags": ["reach"]
+  },
+  {
+    "id": "arcane",
+    "id_cont": 2,
+    "title": "Escudo\nArcano",
+    "sprite": {
+      "path": "skill22"
+    },
+    "description": "Escudo de\n5 HP Temporario",
+    "effect": {
+      "temporaryHP": 5
+    },
+    "effect_tags": ["temporaryHP"]
+  },
+  {
+    "id": "arcane",
+    "id_cont": 3,
+    "title": "Vento\nAstral",
+    "sprite": {
+      "path": "skill47"
+    },
+    "description": "Anda muito\nmais Rapido",
+    "effect": {
+      "speed": 0.8
+    },
+    "effect_tags": ["speed"]
+  },
+  {
+    "id": "arcane",
+    "id_cont": 3,
+    "title": "Barreira\nMistica",
+    "sprite": {
+      "path": "skill49"
+    },
+    "description": "Escudo de 10 HP\ne -1 de Dano",
+    "effect": {
+      "temporaryHP": 10,
+      "armor": 1
+    },
+    "effect_tags": ["temporaryHP", "armor"]
   }
 ]

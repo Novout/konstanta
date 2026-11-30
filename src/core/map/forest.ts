@@ -33,7 +33,7 @@ import { saveAll } from '@/serialize';
 import { applyInactive, getInactive, loadMap, saveMap } from '@/serialize/map';
 import { generateForestMap } from '@/generate/forest';
 import { createSeed } from '@/utils/seed';
-import { isDead, onHealth } from '@/combat/health';
+import { isDead, onHealth, tickRegeneration } from '@/combat/health';
 import { endGame, resetGameEnd } from '-/game/manager/outcome';
 import * as Debugger from '@/debugger';
 import FOREST from '@/defines/loader/forest.json';
@@ -191,6 +191,13 @@ export default async (context, options, entry: MapEntry = 'new') => {
     );
     RenderEnemies(enemies);
     setDepth(player[0], FOOT_PADDING.player);
+
+    // Bônus de regeneração dos altares. / Regeneration bonus from altars.
+    tickRegeneration(
+      player[0],
+      player[0].combat_effects.regeneration ?? 0,
+      elapsed
+    );
 
     items.forEach((item) => {
       if (item.id.includes('altar') && item.active) {

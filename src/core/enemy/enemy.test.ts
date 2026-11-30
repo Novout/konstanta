@@ -10,6 +10,8 @@ import {
   hitEnemy,
   playerAttack,
   playerCenter,
+  playerSwingDamage,
+  reduceByArmor,
   rollDamage,
   updateEnemy
 } from './enemy';
@@ -301,6 +303,61 @@ describe('enemy/enemy', () => {
       inactive.active = false;
 
       expect(playerAttack(createPlayer(), [dead, inactive], sword)).toEqual([]);
+    });
+  });
+
+  describe('bônus dos altares no combate', () => {
+    it('armadura reduz o golpe do inimigo, mas tira pelo menos 1', () => {
+      expect(reduceByArmor(5, 2)).toBe(3);
+      expect(reduceByArmor(2, 5)).toBe(1);
+      expect(reduceByArmor(4)).toBe(4);
+    });
+
+    it('o golpe do inimigo respeita a armadura do jogador', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.99); // 1d3 = 3
+      const enemy = slime();
+      const health = { ...createHealth(10), CA: 2 };
+
+      run(enemy, targetAt(1050), health, slimeData.windup + FRAME);
+
+      expect(health.HP).toBe(9);
+    });
+
+    it('dano extra soma ao dado da arma', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.99); // 1d4 = 4 e sem crítico
+      const player = { combat_effects: { damage_bonus: 2, critical: 0 } };
+
+      expect(playerSwingDamage(player, { roll: [1, 4] })).toEqual({
+        amount: 6,
+        critical: false
+      });
+    });
+
+    it('crítico dobra o dano conforme a chance', () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.1); // 1d4 = 1; sorteio 10 < 15
+      const player = { combat_effects: { damage_bonus: 1, critical: 15 } };
+
+      expect(playerSwingDamage(player, { roll: [1, 4] })).toEqual({
+        amount: 4,
+        critical: true
+      });
+    });
+
+    it('alcance extra acerta inimigos mais longe', () => {
+      const sword = { effects: { damage: { roll: [1, 4], bonus: 0 } } };
+      const far = () => slime(1000 + PLAYER_REACH + 30, 1048);
+      const player = (reach) => ({
+        x: 900,
+        y: 900,
+        anchor: { x: 0, y: 0 },
+        scale: { x: 2.5, y: 2.5 },
+        texture: { width: 80, height: 80 },
+        action: { attack_hit: true, position: { x: 'right' } },
+        combat_effects: { knockback: 0, reach }
+      });
+
+      expect(playerAttack(player(0), [far()], sword)).toHaveLength(0);
+      expect(playerAttack(player(40), [far()], sword)).toHaveLength(1);
     });
   });
 });

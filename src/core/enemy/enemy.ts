@@ -55,6 +55,9 @@ export const HURT_TIME = 200;
 /** Alcance do golpe do jogador a partir do centro dele. / Player swing reach from their center. */
 export const PLAYER_REACH = 150;
 
+/** Multiplicador do golpe crítico. / Critical hit multiplier. */
+export const CRITICAL_MULTIPLIER = 2;
+
 /** Distância de empurrão por ponto de `knockback`. / Push distance per `knockback` point. */
 export const KNOCKBACK_STEP = 12;
 
@@ -124,7 +127,7 @@ const distance = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 export const updateEnemy = (
   enemy: Enemy,
   target: Point,
-  targetHealth: Health,
+  targetHealth: Health & { CA?: number },
   elapsed: number,
   bounds?: Bounds
 ): DamageResult | null => {
@@ -153,7 +156,10 @@ export const updateEnemy = (
       // Se o jogador se afastou durante a preparação, o golpe erra.
       // If the player moved away during the wind-up, the strike misses.
       if (dist <= reach * 1.15 && !isDead(targetHealth)) {
-        hit = damage(targetHealth, rollDamage(enemy.data.damage));
+        hit = damage(
+          targetHealth,
+          reduceByArmor(rollDamage(enemy.data.damage), targetHealth.CA)
+        );
       }
     }
 
@@ -234,11 +240,36 @@ export const hitEnemy = (
 };
 
 /**
+ * A armadura (CA) reduz o dano recebido, mas um golpe sempre tira pelo
+ * menos 1.
+ *
+ * Armor (CA) reduces damage taken, but a hit always deals at least 1.
+ */
+export const reduceByArmor = (amount: number, armor = 0) =>
+  Math.max(1, amount - Math.max(0, armor));
+
+/**
+ * Dano de um golpe do jogador: rolagem da arma, dano extra dos altares e a
+ * chance de crítico (dano dobrado).
+ *
+ * Damage of a player swing: weapon roll, extra damage from altars and the
+ * critical chance (double damage).
+ */
+export const playerSwingDamage = (player, roll: DamageRoll) => {
+  const effects = player.combat_effects ?? {};
+  const base = rollDamage(roll) + (effects.damage_bonus ?? 0);
+  const critical = Math.random() * 100 < (effects.critical ?? 0);
+
+  return { amount: critical ? base * CRITICAL_MULTIPLIER : base, critical };
+};
+
+/**
  * Aplica o golpe do jogador (nos quadros de impacto do combo) aos inimigos
- * vivos ao alcance e do lado para onde ele olha.
+ * vivos ao alcance e do lado para onde ele olha. O alcance cresce com os
+ * bônus dos altares.
  *
  * Applies the player's swing (on the combo's impact frames) to the living
- * enemies in reach and on the side they face.
+ * enemies in reach and on the side they face. Reach grows with altar bonuses.
  */
 export const playerAttack = (
   player,
@@ -251,22 +282,27 @@ export const playerAttack = (
 
   const origin = playerCenter(player);
   const facing = player.action.position.x === 'left' ? -1 : 1;
+  const reach = PLAYER_REACH + (player.combat_effects?.reach ?? 0);
 
   return enemies
     .filter((enemy) => enemy.active && !isDead(enemy))
     .filter((enemy) => {
       const center = enemyCenter(enemy);
       const dx = center.x - origin.x;
-      return distance(origin, center) <= PLAYER_REACH && dx * facing >= -30;
+      return distance(origin, center) <= reach && dx * facing >= -30;
     })
-    .map((enemy) => ({
-      enemy,
-      ...hitEnemy(
+    .map((enemy) => {
+      const { amount, critical } = playerSwingDamage(player, roll);
+      return {
         enemy,
-        rollDamage(roll),
-        origin,
-        player.combat_effects?.knockback ?? 0,
-        bounds
-      )
-    }));
+        critical,
+        ...hitEnemy(
+          enemy,
+          amount,
+          origin,
+          player.combat_effects?.knockback ?? 0,
+          bounds
+        )
+      };
+    });
 };
