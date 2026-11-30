@@ -28,6 +28,7 @@ const FRAMES = 4;
 
 const ANIMATION_BY_STATE: Record<EnemyState, Animation> = {
   idle: 'idle',
+  patrol: 'move',
   chase: 'move',
   attack: 'attack',
   dead: 'death'

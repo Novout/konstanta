@@ -13,7 +13,10 @@ import {
   playerSwingDamage,
   reduceByArmor,
   rollDamage,
-  updateEnemy
+  updateEnemy,
+  PATROL_PAUSE,
+  PATROL_RANGE,
+  PATROL_SPEED
 } from './enemy';
 
 const slimeData = getEnemyData('slime');
@@ -69,13 +72,13 @@ describe('enemy/enemy', () => {
   });
 
   describe('updateEnemy', () => {
-    it('fica parado com o jogador longe', () => {
+    it('com o jogador longe, não persegue', () => {
       const enemy = slime();
 
-      updateEnemy(enemy, targetAt(2000), createHealth(10), FRAME);
+      run(enemy, targetAt(4000), createHealth(10), 3000);
 
-      expect(enemy.state).toBe('idle');
-      expect(enemy.x).toBe(1000);
+      expect(enemy.state).not.toBe('chase');
+      expect(Math.abs(enemy.x - 1000)).toBeLessThanOrEqual(PATROL_RANGE);
     });
 
     it('persegue o jogador dentro do raio de alerta e para antes de encostar', () => {
@@ -358,6 +361,114 @@ describe('enemy/enemy', () => {
 
       expect(playerAttack(player(0), [far()], sword)).toHaveLength(0);
       expect(playerAttack(player(40), [far()], sword)).toHaveLength(1);
+    });
+  });
+
+  describe('patrulha (fora de combate)', () => {
+    const far = targetAt(5000, 5000);
+
+    /** Roda a patrulha e guarda as posições. / Runs the patrol and records positions. */
+    const patrolFor = (enemy, ms) => {
+      const xs: number[] = [];
+      const states = new Set<string>();
+      for (let t = 0; t < ms; t += FRAME) {
+        updateEnemy(enemy, far, createHealth(10), FRAME);
+        xs.push(enemy.x);
+        states.add(enemy.state);
+      }
+      return { xs, states };
+    };
+
+    it('vai de um lado para o outro em volta de onde nasceu', () => {
+      const enemy = slime();
+
+      const { xs, states } = patrolFor(enemy, 20_000);
+
+      expect(Math.min(...xs)).toBeCloseTo(1000 - PATROL_RANGE);
+      expect(Math.max(...xs)).toBeCloseTo(1000 + PATROL_RANGE);
+      expect(states).toContain('patrol');
+      expect(enemy.y).toBe(1048);
+    });
+
+    it('para um pouco em cada ponta antes de voltar', () => {
+      const enemy = slime();
+      enemy.patrol_wait = 0;
+      enemy.patrol_dir = 1;
+
+      for (let i = 0; i < 2000 && enemy.patrol_wait === 0; i++) {
+        updateEnemy(enemy, far, createHealth(10), FRAME);
+      }
+      const end = enemy.x;
+
+      const { xs, states } = patrolFor(enemy, PATROL_PAUSE - 2 * FRAME);
+
+      expect(end).toBeCloseTo(1000 + PATROL_RANGE);
+      expect(states).toEqual(new Set(['idle']));
+      expect(new Set(xs)).toEqual(new Set([end]));
+      expect(enemy.patrol_dir).toBe(-1);
+    });
+
+    it('anda mais devagar do que quando persegue', () => {
+      const enemy = slime();
+      enemy.patrol_wait = 0;
+
+      updateEnemy(enemy, far, createHealth(10), FRAME);
+
+      expect(Math.abs(enemy.x - 1000)).toBeCloseTo(
+        slimeData.speed * PATROL_SPEED
+      );
+    });
+
+    it('olha para o lado em que anda', () => {
+      const enemy = slime();
+      enemy.patrol_wait = 0;
+      enemy.patrol_dir = -1;
+
+      updateEnemy(enemy, far, createHealth(10), FRAME);
+
+      expect(enemy.state).toBe('patrol');
+      expect(enemy.facing).toBe(-1);
+    });
+
+    it('persegue quando o jogador chega perto', () => {
+      const enemy = slime();
+      enemy.patrol_wait = 0;
+
+      updateEnemy(enemy, targetAt(1300), createHealth(10), FRAME);
+
+      expect(enemy.state).toBe('chase');
+    });
+
+    it('depois de perder o jogador, volta para a rota', () => {
+      const enemy = slime();
+      run(enemy, targetAt(1300, 1300), createHealth(999), 3000);
+      expect(enemy.y).toBeGreaterThan(1100);
+
+      patrolFor(enemy, 20_000);
+
+      expect(enemy.y).toBeCloseTo(1048);
+      expect(Math.abs(enemy.x - 1000)).toBeLessThanOrEqual(PATROL_RANGE + 0.01);
+    });
+
+    it('inimigos em lugares diferentes não andam em sincronia', () => {
+      const starts = [
+        slime(1000, 1048),
+        slime(1100, 1048),
+        slime(1000, 1148),
+        slime(2300, 3348)
+      ].map((enemy) => `${enemy.patrol_dir}:${enemy.patrol_wait}`);
+
+      expect(new Set(starts).size).toBeGreaterThan(1);
+    });
+
+    it('o mesmo lugar sempre começa igual', () => {
+      const a = slime(2300, 3348);
+      const b = slime(2300, 3348);
+
+      expect([a.patrol_dir, a.patrol_wait]).toEqual([
+        b.patrol_dir,
+        b.patrol_wait
+      ]);
     });
   });
 });

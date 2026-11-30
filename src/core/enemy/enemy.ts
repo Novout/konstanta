@@ -9,7 +9,7 @@ import {
 import { getDice } from '@/utils/random';
 
 export type EnemyData = (typeof ENEMIES)[number];
-export type EnemyState = 'idle' | 'chase' | 'attack' | 'dead';
+export type EnemyState = 'idle' | 'patrol' | 'chase' | 'attack' | 'dead';
 
 export interface DamageRoll {
   roll: number[];
@@ -37,6 +37,13 @@ export interface Enemy extends Health {
   attack_dealt: boolean;
   cooldown: number;
   hurt_timer: number;
+  /** Onde nasceu: centro da patrulha. / Where it spawned: center of the patrol. */
+  home_x: number;
+  home_y: number;
+  /** Lado para onde a patrulha está indo. / Side the patrol is heading to. */
+  patrol_dir: 1 | -1;
+  /** Pausa restante na ponta da patrulha. / Remaining pause at the patrol end. */
+  patrol_wait: number;
 }
 
 export interface Point {
@@ -63,6 +70,30 @@ export const KNOCKBACK_STEP = 12;
 
 const MS_PER_FRAME = 1000 / 60;
 
+/** Distância da patrulha para cada lado do ponto onde nasceu. / Patrol distance to each side of the spawn point. */
+export const PATROL_RANGE = 120;
+
+/** A patrulha anda a esta fração da velocidade de perseguição. / The patrol walks at this fraction of the chase speed. */
+export const PATROL_SPEED = 0.4;
+
+/** Pausa em cada ponta da patrulha. / Pause at each end of the patrol. */
+export const PATROL_PAUSE = 1200;
+
+/**
+ * Direção e pausa iniciais da patrulha, tiradas da posição: assim os
+ * inimigos não andam todos em sincronia, e o mesmo mapa começa igual.
+ *
+ * Initial patrol direction and pause, taken from the position: this way
+ * enemies do not all walk in sync, and the same map always starts the same.
+ */
+const patrolStart = (x: number, y: number) => {
+  const hash = Math.abs(Math.floor(x / 100) * 31 + Math.floor(y / 100) * 17);
+  return {
+    patrol_dir: (hash % 2 === 0 ? 1 : -1) as 1 | -1,
+    patrol_wait: (hash % 5) * 250
+  };
+};
+
 export const getEnemyData = (id: string) =>
   ENEMIES.find((enemy) => enemy.id === id);
 
@@ -78,7 +109,10 @@ export const createEnemy = (data: EnemyData, x: number, y: number): Enemy => ({
   attack_timer: 0,
   attack_dealt: false,
   cooldown: 0,
-  hurt_timer: 0
+  hurt_timer: 0,
+  home_x: x,
+  home_y: y,
+  ...patrolStart(x, y)
 });
 
 /** Altura do inimigo na tela. / Enemy height on screen. */
@@ -143,9 +177,13 @@ export const updateEnemy = (
   const dx = target.x - center.x;
   const dy = target.y - center.y;
   const dist = Math.hypot(dx, dy);
-  if (Math.abs(dx) > 4) enemy.facing = dx > 0 ? 1 : -1;
 
   const { reach, aggro, windup, recover, speed, cooldown } = enemy.data;
+
+  // Em combate olha para o jogador; na patrulha, para onde anda.
+  // In combat it faces the player; on patrol, where it walks.
+  const engaged = enemy.state === 'attack' || dist <= aggro;
+  if (engaged && Math.abs(dx) > 4) enemy.facing = dx > 0 ? 1 : -1;
 
   if (enemy.state === 'attack') {
     enemy.attack_timer += elapsed;
@@ -198,8 +236,47 @@ export const updateEnemy = (
     return null;
   }
 
-  enemy.state = 'idle';
+  patrol(enemy, elapsed, bounds);
   return null;
+};
+
+/**
+ * Fora de combate: anda de um lado para o outro em volta de onde nasceu,
+ * parando um pouco em cada ponta. Depois de uma perseguição, volta para a
+ * rota.
+ *
+ * Out of combat: walks back and forth around where it spawned, pausing a bit
+ * at each end. After a chase, it returns to its route.
+ */
+export const patrol = (enemy: Enemy, elapsed: number, bounds?: Bounds) => {
+  if (enemy.patrol_wait > 0) {
+    enemy.patrol_wait = Math.max(0, enemy.patrol_wait - elapsed);
+    enemy.state = 'idle';
+    return;
+  }
+
+  const targetX = enemy.home_x + enemy.patrol_dir * PATROL_RANGE;
+  const dx = targetX - enemy.x;
+  const dy = enemy.home_y - enemy.y;
+  const dist = Math.hypot(dx, dy);
+  const step = enemy.data.speed * PATROL_SPEED * (elapsed / MS_PER_FRAME);
+
+  if (dist <= step) {
+    // Chegou na ponta: espera e vira. / Reached the end: waits and turns.
+    enemy.x = targetX;
+    enemy.y = enemy.home_y;
+    enemy.patrol_dir = enemy.patrol_dir === 1 ? -1 : 1;
+    enemy.patrol_wait = PATROL_PAUSE;
+    enemy.state = 'idle';
+    clamp(enemy, bounds);
+    return;
+  }
+
+  enemy.x += (dx / dist) * step;
+  enemy.y += (dy / dist) * step;
+  if (Math.abs(dx) > 1) enemy.facing = dx > 0 ? 1 : -1;
+  enemy.state = 'patrol';
+  clamp(enemy, bounds);
 };
 
 const clamp = (enemy: Enemy, bounds?: Bounds) => {
