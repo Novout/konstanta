@@ -35,7 +35,15 @@ import { generateForestMap } from '@/generate/forest';
 import { createSeed } from '@/utils/seed';
 import { isDead, onHealth, tickRegeneration } from '@/combat/health';
 import { castMagic, tickMagic, updateProjectiles } from '@/magic/magic';
-import { createArrow, isRanged } from '@/inventory/weapon';
+import {
+  attackVelocity,
+  bowFrame,
+  createArrow,
+  isRanged,
+  playerBodyCenter,
+  usesBowAnimation
+} from '@/inventory/weapon';
+import { CreateBow, RenderBow, bowAngle, type BowView } from '@/render/bow';
 import {
   RenderMagicEffects,
   addCastEffect,
@@ -49,6 +57,7 @@ import FOREST from '@/defines/loader/forest.json';
 import SKILLS from '@/defines/loader/skills.json';
 import ITEMS from '@/defines/loader/items.json';
 import ENEMIES from '@/defines/loader/enemies.json';
+import WEAPONS from '@/defines/loader/weapons.json';
 import {
   EnemyLayerRender,
   RenderEnemies,
@@ -62,6 +71,7 @@ import { flushAutosave } from '@/serialize/autosave';
 let player, items, ui, addons, nodes, debug, area;
 let enemies: EnemyView[] = [];
 let magicEffects: MagicEffects;
+let bow: BowView;
 
 const PLAYER_HURT_TINT = 0xff5a5a;
 const PLAYER_HURT_MS = 150;
@@ -114,6 +124,7 @@ export default async (context, options, entry: MapEntry = 'new') => {
     }
     items = ThirdLayerRender(layers.objects, resources, map.items);
     magicEffects = createMagicEffects(layers.effects);
+    bow = CreateBow(layers.objects, resources);
     enemies = EnemyLayerRender(
       layers.objects,
       resources,
@@ -196,11 +207,11 @@ export default async (context, options, entry: MapEntry = 'new') => {
     // Arco, besta e estilingue: cada impacto do combo dispara uma flecha na
     // direção do mouse. / Bow, crossbow and slingshot: each combo impact
     // shoots an arrow toward the mouse.
+    const aim = container.toLocal({
+      x: Controller.Mouse.getPosLocalX(),
+      y: Controller.Mouse.getPosLocalY()
+    });
     if (player[0].action.attack_hit && isRanged(weapon)) {
-      const aim = container.toLocal({
-        x: Controller.Mouse.getPosLocalX(),
-        y: Controller.Mouse.getPosLocalY()
-      });
       addProjectileEffect(magicEffects, createArrow(player[0], weapon, aim));
     }
     const target = playerCenter(player[0]);
@@ -209,6 +220,38 @@ export default async (context, options, entry: MapEntry = 'new') => {
     );
     RenderEnemies(enemies);
     setDepth(player[0], FOOT_PADDING.player);
+
+    // Arco na mão: mira no mouse enquanto atira e o jogador vira para o alvo.
+    // Bow in hand: aims at the mouse while shooting and the player turns to
+    // the target.
+    const bowEquipped = usesBowAnimation(weapon);
+    const shooting = bowEquipped && player[0].action.attack;
+    const bodyCenter = playerBodyCenter(player[0]);
+    if (shooting) {
+      player[0].action.position.x = aim.x >= bodyCenter.x ? 'right' : 'left';
+    }
+    RenderBow(bow, {
+      visible: bowEquipped && !player[0].action.interactive_ui,
+      frame: bowFrame(
+        shooting,
+        // O ataque já avançou o contador neste quadro: o momento atual é o
+        // anterior (assim a corda solta no mesmo quadro em que a flecha sai).
+        // The attack already advanced the counter this frame: the current
+        // moment is the previous one (so the string releases on the same
+        // frame the arrow leaves).
+        Math.max(0, player[0].action.attack_time - 1),
+        attackVelocity(player[0], weapon)
+      ),
+      center: bodyCenter,
+      // Parado, o arco segue o lado para onde o sprite está virado.
+      // At rest, the bow follows the side the sprite faces.
+      angle: bowAngle(
+        bodyCenter,
+        shooting ? aim : null,
+        player[0].scale.x < 0 ? 'left' : 'right'
+      ),
+      depth: player[0].zIndex
+    });
 
     // Bônus de regeneração dos altares. / Regeneration bonus from altars.
     tickRegeneration(
@@ -278,6 +321,9 @@ export default async (context, options, entry: MapEntry = 'new') => {
   if (getResources()) {
     LoaderShared(setup);
   } else {
-    await LoaderCache([...FOREST, ...SKILLS, ...ITEMS, ...ENEMIES], setup);
+    await LoaderCache(
+      [...FOREST, ...SKILLS, ...ITEMS, ...ENEMIES, ...WEAPONS],
+      setup
+    );
   }
 };

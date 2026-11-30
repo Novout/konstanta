@@ -14,6 +14,8 @@ import {
   attackVelocity,
   createArrow,
   isRanged,
+  bowHandPoint,
+  playerBodyCenter,
   weaponTraits
 } from './weapon';
 
@@ -136,8 +138,8 @@ describe('inventory/weapon', () => {
   });
 
   describe('flechas', () => {
-    it('sai do jogador na direção do mouse', () => {
-      const arrow = createArrow(createPlayer(), item('Arco Curto'), {
+    it('besta e estilingue disparam do centro do jogador', () => {
+      const arrow = createArrow(createPlayer(), item('Besta'), {
         x: 1000,
         y: 0
       });
@@ -145,6 +147,37 @@ describe('inventory/weapon', () => {
       expect(arrow).toMatchObject({ x: 1000, y: 1000, done: false });
       expect(arrow.dx).toBeCloseTo(0);
       expect(arrow.dy).toBeCloseTo(-1);
+    });
+
+    it('com arco, a flecha sai do arco na mão do jogador', () => {
+      const player = createPlayer();
+      const target = { x: 2000, y: 1005 };
+      const body = playerBodyCenter(player);
+
+      const arrow = createArrow(player, item('Arco Curto'), target);
+      const hand = bowHandPoint(body, 0);
+
+      expect(arrow.x).toBeCloseTo(hand.x);
+      expect(arrow.y).toBeCloseTo(hand.y);
+      expect(arrow.dx).toBeGreaterThan(0.99);
+    });
+  });
+
+  describe('playerBodyCenter', () => {
+    it('usa o centro do personagem, que não fica no meio do quadro', () => {
+      // Quadro de 80px em escala 2.5; personagem centrado na coluna 29.
+      // 80px frame at 2.5 scale; character centered at column 29.
+      expect(playerBodyCenter(createPlayer())).toEqual({ x: 972.5, y: 1005 });
+    });
+
+    it('continua no mesmo lugar ao virar para a esquerda', () => {
+      const right = playerBodyCenter(createPlayer());
+      const left = playerBodyCenter(
+        createPlayer({ anchor: { x: 0.75, y: 0 }, scale: { x: -2.5, y: 2.5 } })
+      );
+
+      expect(Math.abs(left.x - right.x)).toBeLessThanOrEqual(5);
+      expect(left.y).toBe(right.y);
     });
 
     it('leva o dano rolado com o bônus do jogador', () => {

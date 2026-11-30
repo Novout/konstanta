@@ -1,6 +1,6 @@
 import { Controller, BUTTON } from '@/pixi/controller';
 import { getSelectedItem } from '@/inventory/hotbar';
-import { attackVelocity } from '@/inventory/weapon';
+import { attackVelocity, usesBowAnimation } from '@/inventory/weapon';
 
 export const PlayerMouseListener = (delta, player, player_base, options) => {
   if (Controller.Mouse.isButtonDown(BUTTON.LEFT)) {
@@ -18,6 +18,13 @@ export const PlayerMouseListener = (delta, player, player_base, options) => {
     // Velocidade do combo depende da arma (adaga rápida, marreta lenta).
     // Combo speed depends on the weapon (fast dagger, slow sledgehammer).
     const velocity = attackVelocity(player, weapon);
+    // Com arco, o corpo fica parado e só o arco anima (render/bow.ts).
+    // With a bow, the body stays still and only the bow animates (render/bow.ts).
+    const bow = usesBowAnimation(weapon);
+    if (bow && player.texture_actually !== 'aim') {
+      player.textures = player_base.texture.stand;
+      player.texture_actually = 'aim';
+    }
     if (
       weapon?.type_tags?.includes('melee') ||
       weapon?.type_tags?.includes('distance')
@@ -26,7 +33,7 @@ export const PlayerMouseListener = (delta, player, player_base, options) => {
         player.action.attack_time >= 0 &&
         player.action.attack_time <= velocity
       ) {
-        if (player.texture_actually !== 'light_attack_1') {
+        if (!bow && player.texture_actually !== 'light_attack_1') {
           player.textures = player_base.texture.light_attack.first;
           player.texture_actually = 'light_attack_1';
         }
@@ -35,7 +42,7 @@ export const PlayerMouseListener = (delta, player, player_base, options) => {
           player.action.attack_hit = true;
         else player.action.attack_hit = false;
       } else if (player.action.attack_time <= velocity * 2) {
-        if (player.texture_actually !== 'light_attack_2') {
+        if (!bow && player.texture_actually !== 'light_attack_2') {
           player.textures = player_base.texture.light_attack.second;
           player.texture_actually = 'light_attack_2';
         }
@@ -44,7 +51,7 @@ export const PlayerMouseListener = (delta, player, player_base, options) => {
           player.action.attack_hit = true;
         else player.action.attack_hit = false;
       } else if (player.action.attack_time <= velocity * 3) {
-        if (player.texture_actually !== 'light_attack_3') {
+        if (!bow && player.texture_actually !== 'light_attack_3') {
           player.textures = player_base.texture.light_attack.third;
           player.texture_actually = 'light_attack_3';
         }

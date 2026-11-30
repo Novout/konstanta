@@ -168,7 +168,7 @@
     "title": "Arco Curto",
     "type": "weapon",
     "type_inventory": "primary_weapon",
-    "type_tags": ["martial", "distance"],
+    "type_tags": ["martial", "distance", "bow"],
     "effects": {
       "damage": {
         "roll": [1, 6],
