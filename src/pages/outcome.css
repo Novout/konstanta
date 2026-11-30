@@ -1,0 +1,93 @@
+.outcome {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.75);
+  font-family: 'KitchenSink', monospace;
+  color: white;
+  animation: outcome-fade 0.6s ease-out;
+}
+
+.outcome__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 4rem;
+  border: 2px solid var(--outcome-color);
+  border-radius: 0.5rem;
+  background-color: rgba(10, 10, 10, 0.85);
+  box-shadow: 0 0 40px var(--outcome-color);
+  text-align: center;
+}
+
+.outcome--victory {
+  --outcome-color: #66bd99;
+}
+
+.outcome--defeat {
+  --outcome-color: #bb3131;
+}
+
+.outcome__title {
+  margin: 0;
+  font-size: 3rem;
+  color: var(--outcome-color);
+}
+
+.outcome__message {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.outcome__stats {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.outcome__actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.outcome__button {
+  width: 12rem;
+  padding: 1rem 2rem;
+  border: 2px solid white;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: white;
+  font-family: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.outcome__button:hover,
+.outcome__button:focus-visible {
+  border-color: var(--outcome-color);
+  color: var(--outcome-color);
+}
+
+@keyframes outcome-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .outcome__panel {
+    padding: 2rem;
+  }
+
+  .outcome__title {
+    font-size: 2rem;
+  }
+
+  .outcome__actions {
+    flex-direction: column;
+  }
+}

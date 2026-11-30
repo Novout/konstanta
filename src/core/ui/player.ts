@@ -50,7 +50,7 @@ export const CreatePlayerLife = (stage, player, resources) => {
   });
 
   const health_text = KText(
-    `${player.HP}  /  ${player.maxHP}`,
+    HealthText(player),
     main,
     {
       fontFamily: 'Arial',
@@ -97,5 +97,14 @@ export const RenderPlayerLife = (ui, player) => {
   const bar_value = max_node_bar * hp;
 
   ui.player_life.health_bar.width = bar_value;
-  ui.player_life.health_text.text = `${player.HP}  /  ${player.maxHP}`;
+  ui.player_life.health_text.text = HealthText(player);
 };
+
+/**
+ * Texto da vida, com o HP temporário quando houver.
+ *
+ * Health text, with temporary HP when there is some.
+ */
+export const HealthText = (player) =>
+  `${player.HP}  /  ${player.maxHP}` +
+  (player.temporaryHP > 0 ? `  +${player.temporaryHP}` : '');

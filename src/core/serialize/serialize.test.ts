@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createSave, loadAll, saveAll } from './index';
+import { createSave, deleteSave, loadAll, saveAll } from './index';
 import { loadPlayer, savePlayer } from './rig/player';
 import { getContext, saveContext } from './storage/context';
 import { getStorage } from './storage/get';
@@ -101,6 +101,18 @@ describe('serialize', () => {
         skills: { resilience: 2 },
         resources: { gold: 5 }
       });
+    });
+  });
+
+  describe('deleteSave', () => {
+    it('apaga contexto, jogador e mapas só do jogo informado', () => {
+      saveAll({ player: createPlayer() }, context);
+      setStorage('save001map1-1', { seed: 1 });
+      setStorage('other', { id: 'other' });
+
+      deleteSave('save001');
+
+      expect(Object.keys(localStorage)).toEqual(['__KONSTANTA__other']);
     });
   });
 

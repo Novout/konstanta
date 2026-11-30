@@ -33,6 +33,8 @@ import { saveAll } from '@/serialize';
 import { applyInactive, getInactive, loadMap, saveMap } from '@/serialize/map';
 import { generateForestMap } from '@/generate/forest';
 import { createSeed } from '@/utils/seed';
+import { isDead, onHealth } from '@/combat/health';
+import { endGame, resetGameEnd } from '-/game/manager/outcome';
 import * as Debugger from '@/debugger';
 import FOREST from '@/defines/loader/forest.json';
 import SKILLS from '@/defines/loader/skills.json';
@@ -113,7 +115,13 @@ export default async (context, options, entry: MapEntry = 'new') => {
     save();
     startAutosave(save);
 
+    resetGameEnd();
+    const defeat = () => endGame('defeat', { app, player: player[0], context });
+    onHealth(player[0], 'death', defeat);
+
     GameLoop(app, loop);
+
+    if (isDead(player[0])) defeat();
   };
 
   const [app, , renderer, container] = await createMap(context);
@@ -144,7 +152,7 @@ export default async (context, options, entry: MapEntry = 'new') => {
         ContainChestActive(app, player[0], addon);
     });
 
-    ContainAreaActive(player[0], area, options);
+    ContainAreaActive(player[0], area, options, context);
 
     RenderUI(container, ui, player[0]);
     CameraFixed(container, player[0]);

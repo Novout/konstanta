@@ -4,6 +4,7 @@ import Forest from '@/map/forest';
 import FOREST_CONFIG from '@/defines/map/forest.json';
 import CONTEXT_CONFIG from '@/defines/initialize/context.json';
 import { getContext } from '-/core/serialize/storage/context';
+import { LAST_AREA } from '-/game/manager/exit';
 import { clearMaps } from '-/core/serialize/map';
 
 export const NewGame = () => {
@@ -18,7 +19,7 @@ export const NewGame = () => {
 export const NewMap = (context) => {
   const _context = getContext(context);
 
-  if (_context.chunk[0] <= 4 && _context.chunk[1] <= 4) {
+  if (_context.chunk[0] <= LAST_AREA && _context.chunk[1] <= LAST_AREA) {
     Forest(_context, FOREST_CONFIG, 'area');
   }
 };
