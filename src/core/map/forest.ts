@@ -67,11 +67,19 @@ import { FOOT_PADDING, createMapLayers, setDepth } from '@/render/depth';
 import { playerAttack, playerCenter, updateEnemy } from '@/enemy/enemy';
 import { getSelectedItem } from '@/inventory/hotbar';
 import { flushAutosave } from '@/serialize/autosave';
+import SNOW from '@/defines/loader/snow.json';
+import { BIOMES, getBiome } from '@/map/biome';
+import {
+  CreateSnowfall,
+  RenderSnowfall,
+  type Snowfall
+} from '@/render/snowfall';
 
 let player, items, ui, addons, nodes, debug, area;
 let enemies: EnemyView[] = [];
 let magicEffects: MagicEffects;
 let bow: BowView;
+let snowfall: Snowfall | null = null;
 
 const PLAYER_HURT_TINT = 0xff5a5a;
 const PLAYER_HURT_MS = 150;
@@ -94,6 +102,8 @@ export default async (context, options, entry: MapEntry = 'new') => {
   applyInactive(map.enemies, saved?.inactive.enemies);
 
   const bounds = { min: 0, max: (options.size - 1) * options.node_size };
+  // A partir da 3ª área do caminho, neve. / From the path's 3rd area on, snow.
+  const biome = getBiome(context.chunk);
 
   const save = () => {
     saveAll({ player: player[0] }, context);
@@ -113,8 +123,8 @@ export default async (context, options, entry: MapEntry = 'new') => {
     // Ground below; objects, player and enemies sorted by feet; whatever is
     // created later in the container (bars, buttons) stays on top.
     const layers = createMapLayers(container);
-    nodes = FirstLayerRender(layers.ground, resources, map.nodes);
-    addons = SecondLayerRender(layers.objects, resources, map.addons);
+    nodes = FirstLayerRender(layers.ground, resources, map.nodes, biome);
+    addons = SecondLayerRender(layers.objects, resources, map.addons, biome);
     if (entry === 'new') {
       player = PlayerLayerRender(layers.objects, resources);
     } else {
@@ -122,7 +132,7 @@ export default async (context, options, entry: MapEntry = 'new') => {
         keepPosition: entry === 'load'
       });
     }
-    items = ThirdLayerRender(layers.objects, resources, map.items);
+    items = ThirdLayerRender(layers.objects, resources, map.items, biome);
     magicEffects = createMagicEffects(layers.effects);
     bow = CreateBow(layers.objects, resources);
     enemies = EnemyLayerRender(
@@ -163,15 +173,26 @@ export default async (context, options, entry: MapEntry = 'new') => {
     });
     area = CreateAreaButton(app, container, player[0], context, options);
 
+    // Neve caindo na tela, por cima do mapa e embaixo da interface.
+    // Snow falling on screen, above the map and below the interface.
+    snowfall = null;
+    if (biome === 'snow') {
+      snowfall = CreateSnowfall(app.stage, app.screen.width, app.screen.height);
+      app.stage.setChildIndex(
+        snowfall.layer,
+        app.stage.getChildIndex(container) + 1
+      );
+    }
+
     if (options.debugger) {
       debug = Debugger.Create(container, player);
 
       Debugger.Success(
-        `Mapa Floresta ${context.chunk[0]} / ${context.chunk[1]} foi inicializado!`
+        `Mapa ${BIOMES[biome].name} ${context.chunk[0]} / ${context.chunk[1]} foi inicializado!`
       );
     }
 
-    setBackground('forest');
+    setBackground(BIOMES[biome].background);
 
     save();
     startAutosave(save);
@@ -305,6 +326,11 @@ export default async (context, options, entry: MapEntry = 'new') => {
     ContainAreaActive(player[0], area, options, context);
 
     RenderUI(container, ui, player[0]);
+    if (snowfall) {
+      // Escondida junto com o mapa (loja). / Hidden along with the map (store).
+      snowfall.layer.visible = container.visible;
+      RenderSnowfall(snowfall, elapsed);
+    }
     CameraFixed(container, player[0]);
 
     if (options.debugger) {
@@ -322,7 +348,7 @@ export default async (context, options, entry: MapEntry = 'new') => {
     LoaderShared(setup);
   } else {
     await LoaderCache(
-      [...FOREST, ...SKILLS, ...ITEMS, ...ENEMIES, ...WEAPONS],
+      [...FOREST, ...SNOW, ...SKILLS, ...ITEMS, ...ENEMIES, ...WEAPONS],
       setup
     );
   }

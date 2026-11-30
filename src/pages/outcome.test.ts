@@ -24,7 +24,7 @@ describe('pages/outcome', () => {
 
     expect(screen.classList).toContain('outcome--victory');
     expect(screen.querySelector('h1')?.textContent).toBe('Vitoria!');
-    expect(screen.textContent).toContain('Voce atravessou a floresta.');
+    expect(screen.textContent).toContain('Voce atravessou a floresta e a neve.');
     expect(screen.textContent).toContain('Nivel 3 - Area 2-4');
     expect(buttons(screen)).toEqual(['Novo Jogo', 'Menu']);
   });

@@ -15,7 +15,7 @@ export interface OutcomeScreenOptions {
 const TEXTS: Record<OutcomeResult, { title: string; message: string }> = {
   victory: {
     title: 'Vitoria!',
-    message: 'Voce atravessou a floresta.'
+    message: 'Voce atravessou a floresta e a neve.'
   },
   defeat: {
     title: 'Derrota',

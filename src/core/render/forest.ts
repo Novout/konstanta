@@ -1,11 +1,19 @@
 import { Sprite, Rectangle, cropTexture } from '@/pixi/alias';
 import type { MapSprite } from '@/types';
 import { FOOT_PADDING, setDepth } from './depth';
+import { biomeTexture, type Biome } from '@/map/biome';
 
-export const FirstLayerRender = (stage, resources, nodes) => {
+export const FirstLayerRender = (
+  stage,
+  resources,
+  nodes,
+  biome: Biome = 'forest'
+) => {
   const _nodes: MapSprite[] = [];
   nodes.forEach((node) => {
-    const _node = new Sprite(resources[node.background].texture) as MapSprite;
+    const _node = new Sprite(
+      resources[biomeTexture(node.background, biome)].texture
+    ) as MapSprite;
     _node.eventMode = 'passive';
     _node.cursor = 'auto';
     _node.background = node.background;
@@ -22,10 +30,15 @@ export const FirstLayerRender = (stage, resources, nodes) => {
   return _nodes;
 };
 
-export const SecondLayerRender = (stage, resources, addons) => {
+export const SecondLayerRender = (
+  stage,
+  resources,
+  addons,
+  biome: Biome = 'forest'
+) => {
   const _items: MapSprite[] = [];
   addons.forEach((item) => {
-    const _resource = resources[item.background];
+    const _resource = resources[biomeTexture(item.background, biome)];
     let _item: MapSprite;
 
     if (item.background === 'chests') {
@@ -57,10 +70,15 @@ export const SecondLayerRender = (stage, resources, addons) => {
   return _items;
 };
 
-export const ThirdLayerRender = (stage, resources, items) => {
+export const ThirdLayerRender = (
+  stage,
+  resources,
+  items,
+  biome: Biome = 'forest'
+) => {
   const _items: MapSprite[] = [];
   items.forEach((item) => {
-    const _resource = resources[item.background];
+    const _resource = resources[biomeTexture(item.background, biome)];
     let _item: MapSprite;
 
     if (item.background.includes('altar')) {

@@ -1,7 +1,9 @@
 /**
- * A floresta tem LAST_AREA x LAST_AREA áreas; sair da última é a vitória.
+ * O mundo (floresta e depois neve) tem LAST_AREA x LAST_AREA áreas; sair
+ * da última é a vitória.
  *
- * The forest has LAST_AREA x LAST_AREA areas; leaving the last one is victory.
+ * The world (forest, then snow) has LAST_AREA x LAST_AREA areas; leaving the
+ * last one is victory.
  */
 export const LAST_AREA = 4;
 
@@ -12,7 +14,7 @@ export type AreaDirection = 'down' | 'right';
  */
 export const AREA_LABELS = {
   area: 'Nova Area',
-  victory: 'Sair da Floresta'
+  victory: 'Sair da Neve'
 } as const;
 
 export type AreaExit =

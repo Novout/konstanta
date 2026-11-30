@@ -1,0 +1,13 @@
+[
+  ["snow1", "map/snow/snow1.jpg"],
+  ["snow2", "map/snow/snow2.jpg"],
+  ["snow_rock", "map/snow/snow_rock.jpg"],
+  ["snowgrass1", "map/snow/snowgrass1.png"],
+  ["snowgrass2", "map/snow/snowgrass2.png"],
+  ["snowrock1", "map/snow/snowrock1.png"],
+  ["snowstone1", "map/snow/snowstone1.png"],
+  ["snowstone2", "map/snow/snowstone2.png"],
+  ["snowhouse", "map/snow/interactive/house.png"],
+  ["snowtree", "map/snow/snowtree.png"],
+  ["snowtree2", "map/snow/snowtree2.png"]
+]
