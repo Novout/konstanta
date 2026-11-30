@@ -25,9 +25,8 @@ const createPlayer = () => ({
   lucky: { items: 0 },
   CA: 0,
   inventory: {
-    actually_item: { base: { id: 'item', title: 'Espada' } },
-    primary_weapon: { base: { id: 'item', title: 'Espada' } },
-    second_weapon: undefined,
+    hotbar: [{ id: 'item', title: 'Espada' }, null, null, null, null],
+    selected: 0,
     general: [{ id: 'item', title: 'Escudo' }],
     utils: { x: 1, y: 0 }
   },
@@ -70,12 +69,14 @@ describe('serialize', () => {
   });
 
   describe('player', () => {
-    it('salva os itens equipados (sem os sprites) e a mochila', () => {
-      savePlayer(createPlayer(), context);
+    it('salva a barra de itens, o slot selecionado e a mochila', () => {
+      const player = createPlayer();
+      player.inventory.selected = 3;
+      savePlayer(player, context);
 
       expect(loadPlayer(context).inventory).toEqual({
-        actually_item: { id: 'item', title: 'Espada' },
-        primary_weapon: { id: 'item', title: 'Espada' },
+        hotbar: [{ id: 'item', title: 'Espada' }, null, null, null, null],
+        selected: 3,
         general: [{ id: 'item', title: 'Escudo' }],
         utils: { x: 1, y: 0 }
       });

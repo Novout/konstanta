@@ -24,11 +24,10 @@ export interface ItemSprite extends Sprite {
 type PlayerJSON = typeof PLAYER;
 
 export interface PlayerInventory {
-  actually_item?: ItemSprite | ItemData | string;
-  primary_weapon?: ItemSprite | ItemData | string;
-  second_weapon?: ItemSprite | ItemData | string;
-  activate?: ItemSprite | ItemData | string;
-  artefact?: ItemSprite | ItemData | string;
+  /** Barra de itens (teclas 1 a 5). / Item bar (keys 1 to 5). */
+  hotbar: (ItemData | null)[];
+  /** Slot selecionado da barra. / Selected bar slot. */
+  selected: number;
   general: any[];
   utils: { x: number; y: number };
   [key: string]: any;

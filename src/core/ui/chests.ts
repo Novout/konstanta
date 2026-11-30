@@ -7,7 +7,7 @@ import {
   KInteractiveButton
 } from './material';
 import { getGenerateItem } from '@/generate/map/chest';
-import { setPlayerSprite } from '@/generate/items';
+import { addToHotbar, selectSlot } from '@/inventory/hotbar';
 import { OpacityContainerSwitch, OpacityContainerLeave } from '@/gsap/timeline';
 import { flushAutosave } from '@/serialize/autosave';
 
@@ -147,15 +147,13 @@ export const CreateChestButton = (stage, player, item, resources, app) => {
       item_container_discart.eventMode = 'passive';
       item_container_discart.cursor = 'auto';
 
-      const new_item = setPlayerSprite(_item, resources);
-      new_item.base = _item;
-
-      if (_item.type_tags.includes('generic'))
-        player.inventory.general.push(new_item);
-      else {
-        player.inventory[_item.type_inventory] = new_item;
-        player.inventory['actually_item'] = new_item;
-      }
+      // Vai para o primeiro slot vazio da barra e fica selecionado; com a
+      // barra cheia, vai para a mochila.
+      // Goes to the first empty bar slot and becomes selected; with a full
+      // bar, it goes to the backpack.
+      const slot = addToHotbar(player.inventory, _item);
+      if (slot === -1) player.inventory.general.push(_item);
+      else selectSlot(player.inventory, slot);
 
       OpacityContainerLeave(
         item_container,

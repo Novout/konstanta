@@ -18,11 +18,8 @@
   "temporaryHP": 0,
   "CA": 0,
   "inventory": {
-    "actually_item": "",
-    "primary_weapon": "",
-    "second_weapon": "",
-    "activate": "",
-    "artefact": "",
+    "hotbar": [],
+    "selected": 0,
     "general": [],
     "utils": {
       "x": 0,

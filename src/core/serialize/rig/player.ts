@@ -20,11 +20,8 @@ export const savePlayer = (player, context) => {
     lucky: player.lucky,
     CA: player.CA,
     inventory: {
-      actually_item: player.inventory?.actually_item?.base,
-      primary_weapon: player.inventory?.primary_weapon?.base,
-      second_weapon: player.inventory?.second_weapon?.base,
-      activate: player.inventory?.activate?.base,
-      artefact: player.inventory?.artefact?.base,
+      hotbar: player.inventory?.hotbar,
+      selected: player.inventory?.selected,
       general: player.inventory?.general,
       utils: player.inventory?.utils
     },
